@@ -508,3 +508,13 @@ body.has-mini .totop{bottom:5.6rem}
 }
 @media print{.imsak .gn{display:none!important}.imsak .gd{display:inline!important}.imsak .sr{display:table-cell!important}}
 @media (max-width:350px){.imsak th,.imsak td,.imsak td:first-child{font-size:.68rem;padding:.4rem .06rem}}
+@media print{
+  @page{margin:12mm}
+  body.print-ramadan #ramadan .wrap{padding:0;max-width:none}
+  body.print-ramadan .imsak{break-inside:auto}
+  body.print-ramadan .imsak tr{break-inside:avoid}
+  body.print-ramadan .imsak th, body.print-ramadan .imsak td, body.print-ramadan .imsak td:first-child{padding:.1rem .4rem;font-size:10pt;line-height:1.4}
+  body.print-ramadan #imsakTitle{margin:0 0 .4rem;font-size:15pt}
+  body.print-ramadan #imsakNote{font-size:8.5pt;margin:.4rem 0 0}
+}
+@media print{body.print-ramadan #imsakNote::after{content:" من موقع زاد المسلم: abdelrahmanfikry.github.io/zad-almuslim"}}
