@@ -3,7 +3,7 @@
   --paper:#F5F3EE; --card:#FFFFFF; --ink:#1C2826; --muted:#5A6764; --line:#DDD7CA;
   --green:#1D5C4C; --green-soft:#E3EEEA; --gold:#A9843A; --gold-soft:#F3EBD9;
   --kiswa:#17171A; --kiswa-ink:#EFE6CF; --focus:#C99A3B; --sea:#CFE0E3;
-  --hero:#17171A; --hero-ink:#EFE6CF; --hero-accent:var(--hero-accent); --hero-muted:var(--hero-muted); --hero-line:var(--hero-line); --band1:#1F1E1C; --band2:#151413;
+  --hero:#17171A; --hero-ink:#EFE6CF; --hero-accent:#E6D29B; --hero-muted:#BDB49C; --hero-line:#B9964A; --band1:#1F1E1C; --band2:#151413;
   --display:"Amiri",serif; --shadow:0 1px 2px rgba(0,0,0,.04),0 12px 30px -16px rgba(0,0,0,.22);
   --serif:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
   --quran:"Amiri Quran","Amiri",serif;
@@ -462,3 +462,49 @@ body.has-mini .totop{bottom:5.6rem}
 .skinbox .seg button{padding:.45rem 1rem}
 .brand,.sbtn{white-space:nowrap}
 @media (max-width:600px){html[data-fs=lg] .sbtn span,html[data-fs=xl] .sbtn span{display:none}html[data-fs=lg] .sbtn,html[data-fs=xl] .sbtn{padding:.35rem .6rem}}
+
+/* ===== الإصدار ٧ ===== */
+.cont.show{display:grid;gap:.55rem}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:.6rem .8rem;flex-wrap:wrap}
+.crow span{flex:1 1 220px;min-width:0}
+.hcont{display:block;margin:0 auto 1.3rem;border:1px solid var(--hero-line);background:color-mix(in srgb,var(--hero-line) 18%,transparent);color:var(--hero-accent);border-radius:999px;padding:.5rem 1.4rem;cursor:pointer;font-size:.95rem;max-width:100%;position:relative}
+.hcont:hover{background:color-mix(in srgb,var(--hero-line) 32%,transparent)}
+.rmnow{text-align:center}
+.rmcount{font-size:clamp(2rem,8vw,3rem);font-weight:700;color:var(--green);font-variant-numeric:tabular-nums;direction:ltr;line-height:1.4}
+.rmcount.days{direction:rtl;font-family:var(--display)}
+.rmlabel{margin:.2rem 0 0;color:var(--muted)}
+.rmdua{font-family:var(--serif);font-size:1.15rem;line-height:1.9;margin:.6rem 0 0}
+.rmnow .plain{text-align:start;margin-top:.6rem}
+.imsak{font-variant-numeric:tabular-nums}
+.imsak th,.imsak td,.imsak td:first-child{padding:.45rem .5rem;text-align:center;white-space:nowrap;font-family:var(--kufi);font-size:.9rem}
+.imsak td:first-child{font-weight:700;color:var(--green)}
+.imsak tr.fri td{background:color-mix(in srgb,var(--green-soft) 55%,transparent)}
+.imsak tr.today td{background:var(--gold-soft);font-weight:700}
+.imsak td.iftar{color:var(--gold);font-weight:700}
+.rmgrid th,.rmgrid td,.rmgrid td:first-child{text-align:center;padding:.3rem .35rem;font-family:var(--kufi);font-size:.88rem;white-space:nowrap}
+.rmgrid td:first-child{font-weight:700}
+.rmgrid tr.today td{background:var(--gold-soft)}
+.rmgrid button{width:2.3rem;height:2.3rem;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:transparent;font-size:1rem;line-height:1;padding:0}
+.rmgrid button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--paper)}
+.rmstat{font-weight:500}
+.rmpanel h3{margin-top:1.4rem}
+.rmpanel > h3:first-child,.rmpanel .two > div > h3:first-child{margin-top:0}
+@media print{
+  body::before,.totop,.mini,.toast,.sheet,.overlay{display:none!important}
+  body.print-ramadan .topbar, body.print-ramadan footer, body.print-ramadan main > section:not(#ramadan), body.print-ramadan .noprint, body.print-ramadan .rmpanel:not(#rm-imsak), body.print-ramadan #ramadan .head{display:none!important}
+  body.print-ramadan #rm-imsak{display:block!important}
+  body.print-ramadan section.block{padding:0;border:0;background:none}
+  body.print-ramadan .tscroll{overflow:visible}
+  body.print-ramadan .imsak th, body.print-ramadan .imsak td, body.print-ramadan .imsak td:first-child{padding:.26rem .4rem;font-size:10.5pt}
+}
+.imsak .gn{display:none}
+@media (max-width:560px){
+  .imsak th,.imsak td,.imsak td:first-child{padding:.42rem .14rem;font-size:.76rem}
+  .imsak .sr{display:none}
+}
+@media (max-width:430px){
+  .imsak .gd{display:none}
+  .imsak .gn{display:inline}
+}
+@media print{.imsak .gn{display:none!important}.imsak .gd{display:inline!important}.imsak .sr{display:table-cell!important}}
+@media (max-width:350px){.imsak th,.imsak td,.imsak td:first-child{font-size:.68rem;padding:.4rem .06rem}}

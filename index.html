@@ -4,8 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>زاد المسلم — القرآن والصلاة والأذكار والحج والعمرة</title>
-<meta name="description" content="القرآن الكريم مع تلاوات كبار القراء وتنزيلها، مواقيت الصلاة، الأذكار، دليل مفصّل للحج والعمرة، فتاوى مختصرة، والقبلة.">
+<meta name="description" content="القرآن الكريم مع تلاوات كبار القراء وتنزيلها، مواقيت الصلاة، إمساكية رمضان، الأذكار، دليل مفصّل للحج والعمرة، فتاوى مختصرة، والقبلة.">
 <script>(function(){var d=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};var t=g('zad-theme');if(t&&t!=='auto')d.dataset.theme=t;d.dataset.skin=g('zad-skin')||'kiswa';var f=g('zad-hfont');if(f)d.dataset.hfont=f;var s=g('zad-fs');if(s)d.dataset.fs=s;})();</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="زاد المسلم">
+<meta property="og:title" content="زاد المسلم — القرآن والصلاة والأذكار والحج والعمرة">
+<meta property="og:description" content="القرآن الكريم بالتفسير والتلاوات، مواقيت الصلاة، الأذكار، إمساكية رمضان، ودليل الحج والعمرة.">
+<meta property="og:url" content="https://abdelrahmanfikry.github.io/zad-almuslim/">
+<meta property="og:image" content="https://abdelrahmanfikry.github.io/zad-almuslim/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17171A">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +35,7 @@
       <a href="#quran">القرآن الكريم</a>
       <a href="#radio">الإذاعات</a>
       <a href="#prayer">مواقيت الصلاة</a>
+      <a href="#ramadan">رمضان</a>
       <a href="#adhkar">الأذكار</a>
       <a href="#tracker">متابعتي</a>
       <a href="#hajj">الحج والعمرة</a>
@@ -55,6 +63,7 @@
       </div>
       <div class="count" id="nextCount">--:--:--</div>
     </div>
+    <button class="hcont" id="heroCont" hidden></button>
     <div class="seasons" id="seasons"><button id="installBtn">ثبّت الموقع كتطبيق</button></div>
     <p class="dedication">هذا العمل صدقة جارية على روح جدي وجدتي وعلى سائر أموات المسلمين</p>
   </div>
@@ -71,7 +80,11 @@
       <select id="juzSel" aria-label="اذهب إلى جزء"><option value="">اذهب إلى جزء…</option></select>
       <button class="btn primary" id="ayahBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>ابحث في الآيات</button>
     </div>
-    <div class="cont" id="cont"><span id="contTxt"></span><button class="btn primary" id="contBtn">تابع القراءة</button></div>
+    <div class="cont" id="cont">
+      <div class="crow" id="cRead" hidden><span></span><button class="btn primary">كمّل القراءة</button></div>
+      <div class="crow" id="cListen" hidden><span></span><button class="btn">كمّل الاستماع</button></div>
+      <div class="crow" id="cMark" hidden><span></span><button class="btn">افتح علامتي</button></div>
+    </div>
     <div class="aresults" id="aresults" aria-live="polite"></div>
     <div class="surahs" id="surahs"><p class="muted">جارٍ تحميل فهرس السور…</p></div>
     <div class="reader" id="reader" aria-live="polite">
@@ -108,7 +121,7 @@
         <div class="seg" role="group" aria-label="حجم الخط"><button id="fontDown" aria-label="تصغير الخط">أ−</button><button id="fontUp" aria-label="تكبير الخط">أ+</button></div>
         <div class="seg" role="group" aria-label="التجويد"><button id="tajBtn" aria-pressed="false">التجويد الملوّن</button></div>
         <div class="seg" role="group" aria-label="وضع الحفظ"><button id="hifzBtn" aria-pressed="false">وضع الحفظ</button></div>
-        <span class="small">اضغط على أي آية لتشغيلها أو حفظ مكانك أو مشاركتها</span>
+        <span class="small">مكانك في القراءة والاستماع يُحفظ تلقائيًا. اضغط على أي آية لتشغيلها أو وضع علامة أو مشاركتها</span>
       </div>
       <div class="hifz" id="hifzBox" hidden>
         <div class="hgrid">
@@ -214,6 +227,150 @@
           </tbody>
         </table>
         <p class="muted" style="font-size:.85rem">«من صلى اثنتي عشرة ركعة في يوم وليلة بُني له بهن بيت في الجنة» (مسلم)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- رمضان -->
+<section class="block" id="ramadan">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>رمضان</h2><p class="sub">الإمساكية، وعدّاد الإفطار والسحور، وجدول العبادات، وأحكام الصيام</p></div>
+      <button class="btn primary noprint" id="rmPrint"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>تنزيل الإمساكية PDF</button>
+    </div>
+    <div class="qgrid noprint" style="margin-top:0">
+      <div class="box rmnow" id="rmNow"></div>
+      <div class="box">
+        <h3>أدوات رمضان</h3>
+        <div class="notify" style="margin-top:.4rem">
+          <label><input type="checkbox" id="suhoorOn"> ذكّرني بالسحور قبل الفجر</label>
+          <select id="suhoorLead" aria-label="موعد تذكير السحور"><option value="30">بنصف ساعة</option><option value="45">بـ٤٥ دقيقة</option><option value="60">بساعة</option><option value="90">بساعة ونصف</option></select>
+        </div>
+        <p class="small" id="suhoorHint">يعمل التذكير يوميًا ما دام مفعّلًا والموقع مفتوح أو في الخلفية.</p>
+        <div class="hactions">
+          <button class="btn" id="rmKhatma">ابدأ ختمة رمضان: جزء كل يوم</button>
+          <button class="btn" id="rmDuas">أدعية رمضان</button>
+          <button class="btn" id="rmGreet">شارك تهنئة رمضان كصورة</button>
+        </div>
+      </div>
+    </div>
+    <div class="tabs scroll noprint" role="tablist" id="rmTabs" style="margin-top:1.5rem">
+      <button role="tab" aria-selected="true" data-rm="rm-imsak">الإمساكية</button>
+      <button role="tab" aria-selected="false" data-rm="rm-plan">جدول العبادات</button>
+      <button role="tab" aria-selected="false" data-rm="rm-fiqh">أحكام الصيام</button>
+      <button role="tab" aria-selected="false" data-rm="rm-last10">العشر الأواخر والعيد</button>
+    </div>
+
+    <div class="rmpanel" id="rm-imsak" data-label="الإمساكية">
+      <h3 id="imsakTitle">إمساكية رمضان</h3>
+      <div class="tscroll"><table class="imsak" id="imsakTable"></table></div>
+      <p class="small" id="imsakNote"></p>
+    </div>
+
+    <div class="rmpanel" id="rm-plan" data-label="جدول العبادات" hidden>
+      <p class="small" style="margin-top:0">علّم على ما أنجزته كل يوم، ويُحفظ اختيارك على هذا الجهاز.</p>
+      <p class="rmstat" id="rmStat"></p>
+      <div class="tscroll"><table class="rmgrid" id="rmGrid"></table></div>
+    </div>
+
+    <div class="rmpanel" id="rm-fiqh" data-label="أحكام الصيام" hidden>
+      <p class="note" style="margin-top:0">«من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» — متفق عليه.</p>
+      <div class="two">
+        <div>
+          <h3>على من يجب الصيام</h3>
+          <ol class="plain">
+            <li>يجب صيام رمضان على كل مسلم بالغ عاقل قادر مقيم.</li>
+            <li>يبدأ الصيام من طلوع الفجر وينتهي بغروب الشمس.</li>
+            <li>النية محلها القلب، وتكون من الليل في صيام الفرض عند جمهور العلماء، ولا يُشترط التلفظ بها.</li>
+            <li>لا يصح الصوم من الحائض والنفساء، وتقضيان ما أفطرتا.</li>
+          </ol>
+          <h3>مبطلات الصيام</h3>
+          <ol class="plain">
+            <li>الأكل أو الشرب عمدًا.</li>
+            <li>الجماع في نهار رمضان، وفيه القضاء والكفارة.</li>
+            <li>تعمّد القيء، أما من غلبه القيء فصومه صحيح (أبو داود والترمذي).</li>
+            <li>إنزال المني عمدًا بمباشرة أو نحوها، عند جمهور العلماء.</li>
+            <li>نزول دم الحيض أو النفاس ولو قبل الغروب بلحظة.</li>
+          </ol>
+          <h3>ما لا يفطّر</h3>
+          <ol class="plain">
+            <li>الأكل أو الشرب نسيانًا: «من نسي وهو صائم فأكل أو شرب فليتم صومه» (متفق عليه).</li>
+            <li>المضمضة والاستنشاق بلا مبالغة، والسواك، والاغتسال.</li>
+            <li>الاحتلام، والقيء من غير تعمّد.</li>
+            <li>تذوق الطعام للحاجة من غير أن يُبتلع.</li>
+            <li>سحب الدم للتحليل، وقطرة العين والأذن، والحقن العلاجية غير المغذية، عند كثير من العلماء.</li>
+          </ol>
+          <p class="note">اختلف العلماء المعاصرون في بخاخ الربو وقطرة الأنف والحقن المغذية والتبرع بالدم. فمن احتاج إلى شيء منها فليسأل جهة الإفتاء في بلده.</p>
+        </div>
+        <div>
+          <h3>من يُباح له الفطر</h3>
+          <ol class="plain">
+            <li>المريض الذي يضره الصوم أو يشق عليه، والمسافر: يفطران ويقضيان.</li>
+            <li>الحامل والمرضع إذا خافتا على نفسيهما أو ولديهما: تفطران وتقضيان، وفي وجوب الفدية مع القضاء خلاف.</li>
+            <li>الكبير العاجز والمريض الذي لا يُرجى شفاؤه: يفطران ويطعمان عن كل يوم مسكينًا.</li>
+          </ol>
+          <h3>القضاء والكفارة</h3>
+          <ol class="plain">
+            <li>من أفطر لعذر قضى الأيام التي أفطرها قبل رمضان التالي.</li>
+            <li>من جامع في نهار رمضان عامدًا فعليه التوبة والقضاء والكفارة: عتق رقبة، فإن لم يجد فصيام شهرين متتابعين، فإن لم يستطع فإطعام ستين مسكينًا (متفق عليه).</li>
+            <li>من أكل أو شرب عامدًا بلا عذر فعليه التوبة والقضاء، وأوجب عليه الحنفية والمالكية الكفارة أيضًا.</li>
+          </ol>
+          <h3>سنن الصيام وآدابه</h3>
+          <ol class="plain">
+            <li>السحور وتأخيره: «تسحّروا فإن في السحور بركة» (متفق عليه).</li>
+            <li>تعجيل الفطر: «لا يزال الناس بخير ما عجّلوا الفطر» (متفق عليه).</li>
+            <li>الفطر على رطبات، فإن لم توجد فتمرات، فإن لم توجد فماء (أبو داود والترمذي).</li>
+            <li>حفظ اللسان والجوارح: «من لم يدع قول الزور والعمل به فليس لله حاجة في أن يدع طعامه وشرابه» (البخاري).</li>
+            <li>من سابّه أحد أو قاتله فليقل: «إني صائم» (متفق عليه).</li>
+            <li>الإكثار من القرآن والصدقة: «كان رسول الله ﷺ أجود الناس، وكان أجود ما يكون في رمضان» (متفق عليه).</li>
+            <li>تفطير الصائمين: «من فطّر صائمًا كان له مثل أجره» (الترمذي).</li>
+          </ol>
+          <h3>صلاة التراويح</h3>
+          <ol class="plain">
+            <li>سنة مؤكدة في ليالي رمضان، تُصلّى بعد العشاء ركعتين ركعتين، ثم يُوتر.</li>
+            <li>«من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» (متفق عليه).</li>
+            <li>«من قام مع الإمام حتى ينصرف كُتب له قيام ليلة» (الترمذي).</li>
+            <li>عدد ركعاتها فيه سعة، فمن صلاها ثماني ركعات أو عشرين فقد أحسن.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">هذه خلاصة تعليمية على قول جمهور العلماء، وليست فتوى في حالة بعينها. لحالتك الخاصة راجع جهة الإفتاء في بلدك.</p>
+    </div>
+
+    <div class="rmpanel" id="rm-last10" data-label="العشر الأواخر والعيد" hidden>
+      <div class="two">
+        <div>
+          <h3>ليلة القدر</h3>
+          <ol class="plain">
+            <li>﴿لَيْلَةُ الْقَدْرِ خَيْرٌ مِنْ أَلْفِ شَهْرٍ﴾ — سورة القدر.</li>
+            <li>«تحرَّوا ليلة القدر في الوتر من العشر الأواخر من رمضان» (البخاري).</li>
+            <li>«من قام ليلة القدر إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» (متفق عليه).</li>
+            <li>دعاؤها: «اللهم إنك عفوٌّ تحب العفو فاعفُ عني» (الترمذي وابن ماجه).</li>
+          </ol>
+          <h3>العشر الأواخر والاعتكاف</h3>
+          <ol class="plain">
+            <li>كان النبي ﷺ إذا دخل العشر أحيا الليل، وأيقظ أهله، وجدّ وشدّ المئزر (متفق عليه).</li>
+            <li>الاعتكاف سنة، وهو لزوم المسجد للعبادة: «كان النبي ﷺ يعتكف العشر الأواخر من رمضان حتى توفاه الله» (متفق عليه).</li>
+          </ol>
+        </div>
+        <div>
+          <h3>زكاة الفطر</h3>
+          <ol class="plain">
+            <li>واجبة على كل مسلم عن نفسه وعمّن تلزمه نفقته، إذا ملك ما يزيد على قوت يوم العيد وليلته.</li>
+            <li>مقدارها صاع من غالب قوت البلد عن كل فرد، نحو ٢٫٥ كيلوجرام، وهو قول الجمهور. وأجاز الحنفية إخراج قيمتها نقدًا، وبه تفتي دار الإفتاء المصرية.</li>
+            <li>تُخرج قبل صلاة العيد، ويجوز تعجيلها قبل العيد بيوم أو يومين (البخاري).</li>
+          </ol>
+          <h3>سنن العيد</h3>
+          <ol class="plain">
+            <li>التكبير من غروب شمس آخر يوم من رمضان إلى صلاة العيد: «الله أكبر، الله أكبر، لا إله إلا الله، والله أكبر، الله أكبر، ولله الحمد».</li>
+            <li>الاغتسال والتطيب ولبس أحسن الثياب.</li>
+            <li>أكل تمرات وترًا قبل الخروج إلى صلاة عيد الفطر (البخاري).</li>
+            <li>الذهاب إلى المصلى من طريق والرجوع من طريق آخر (البخاري).</li>
+            <li>التهنئة بقول: «تقبّل الله منا ومنكم».</li>
+            <li>«من صام رمضان ثم أتبعه ستًّا من شوال كان كصيام الدهر» (مسلم).</li>
+          </ol>
+        </div>
       </div>
     </div>
   </div>
@@ -900,7 +1057,7 @@
     <p class="ded">اللهم اغفر لجدي وجدتي وارحمهما، واجعل هذا العمل في ميزان حسناتهما</p>
     <p>نص القرآن من AlQuran Cloud، والتلاوات من MP3Quran، ومواقيت الصلاة من AlAdhan.</p>
     <p id="iosHint" hidden>على الآيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ليعمل كتطبيق.</p>
-    <p style="font-size:.8rem">الإصدار ٦ — تحديث ١٧ أكتوبر ٢٠٢٦</p>
+    <p style="font-size:.8rem">الإصدار ٧ — تحديث ٢٩ نوفمبر ٢٠٢٦</p>
     <p>© <span id="yr"></span> زاد المسلم — <a href="https://wa.me/qr/6LXHRPBGEJSFD1" target="_blank" rel="noopener">تواصل مع المطوّر</a></p>
   </div>
 </footer>
@@ -937,7 +1094,7 @@
     <div class="prev" id="shPrev"></div>
     <div class="acts">
       <button class="btn primary" id="shPlay">تشغيل من هنا</button>
-      <button class="btn" id="shMark">احفظ مكاني هنا</button>
+      <button class="btn" id="shMark">ضع علامتي هنا</button>
       <button class="btn" id="shShare">مشاركة كصورة</button>
       <button class="btn" id="shCopy">نسخ النص</button>
       <button class="btn" id="shLink">رابط الآية</button>
@@ -957,6 +1114,6 @@
   </div>
 </div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
