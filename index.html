@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>زاد المسلم — القرآن والصلاة والأذكار والحج والعمرة</title>
+<meta name="description" content="القرآن الكريم مع تلاوات كبار القراء وتنزيلها، مواقيت الصلاة، الأذكار، دليل مفصّل للحج والعمرة، فتاوى مختصرة، والقبلة.">
+<script>(function(){var d=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};var t=g('zad-theme');if(t&&t!=='auto')d.dataset.theme=t;d.dataset.skin=g('zad-skin')||'kiswa';var f=g('zad-hfont');if(f)d.dataset.hfont=f;var s=g('zad-fs');if(s)d.dataset.fs=s;})();</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17171A">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="row">
+      <a class="brand" href="#home">زاد المسلم</a>
+      <button class="sbtn" id="openSearch" aria-label="ابحث في الموقع"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>ابحث في الموقع</span></button>
+      <button class="sbtn ico-only" id="themeBtn" aria-label="اختر التصميم والمظهر" title="اختر التصميم والمظهر"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg></button>
+      <span class="hijri" id="hijri"></span>
+    </div>
+    <nav class="sections" aria-label="أقسام الموقع">
+      <a href="#quran">القرآن الكريم</a>
+      <a href="#radio">الإذاعات</a>
+      <a href="#prayer">مواقيت الصلاة</a>
+      <a href="#adhkar">الأذكار</a>
+      <a href="#tracker">متابعتي</a>
+      <a href="#hajj">الحج والعمرة</a>
+      <a href="#zakat">حاسبة الزكاة</a>
+      <a href="#fatwa">فتاوى مختصرة</a>
+      <a href="#hadith">الأحاديث</a>
+      <a href="#asma">الأسماء الحسنى</a>
+      <a href="#kids">للأطفال</a>
+      <a href="#tasbih">السبحة والقبلة</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="wrap">
+    <div class="arch" aria-hidden="true"></div>
+    <p class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+    <div class="hizam"><p>لا إله إلا الله محمد رسول الله</p></div>
+    <div class="next" aria-live="polite">
+      <div>
+        <div class="label">الصلاة القادمة</div>
+        <div class="pname" id="nextName">…</div>
+        <div class="city" id="nextCity"></div>
+      </div>
+      <div class="count" id="nextCount">--:--:--</div>
+    </div>
+    <div class="seasons" id="seasons"><button id="installBtn">ثبّت الموقع كتطبيق</button></div>
+    <p class="dedication">هذا العمل صدقة جارية على روح جدي وجدتي وعلى سائر أموات المسلمين</p>
+  </div>
+</section>
+
+<!-- القرآن -->
+<section class="block" id="quran">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>القرآن الكريم</h2><p class="sub">اقرأ بالرسم العثماني، واستمع لكبار القراء، ونزّل التلاوة أو نص السورة</p></div>
+    </div>
+    <div class="qbar">
+      <input type="search" id="surahFilter" placeholder="اسم السورة أو رقمها، أو كلمة من آية" aria-label="ابحث عن سورة أو آية">
+      <select id="juzSel" aria-label="اذهب إلى جزء"><option value="">اذهب إلى جزء…</option></select>
+      <button class="btn primary" id="ayahBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>ابحث في الآيات</button>
+    </div>
+    <div class="cont" id="cont"><span id="contTxt"></span><button class="btn primary" id="contBtn">تابع القراءة</button></div>
+    <div class="aresults" id="aresults" aria-live="polite"></div>
+    <div class="surahs" id="surahs"><p class="muted">جارٍ تحميل فهرس السور…</p></div>
+    <div class="reader" id="reader" aria-live="polite">
+      <div class="rhead">
+        <div><h3 id="rTitle"></h3><div class="muted" id="rMeta"></div></div>
+        <div class="player">
+          <div class="prow">
+            <div class="seg" role="group" aria-label="طريقة التلاوة"><button data-mode="surah" aria-pressed="true">السورة كاملة</button><button data-mode="ayah" aria-pressed="false">آية آية مع التظليل</button></div>
+          </div>
+          <div class="prow">
+            <select id="reciter" aria-label="اختر القارئ"><option>جارٍ تحميل القراء…</option></select>
+            <select id="ayahReciter" aria-label="اختر القارئ لتلاوة الآيات" hidden><option>جارٍ تحميل القراء…</option></select>
+          </div>
+          <audio id="rAudio" controls preload="none"></audio>
+          <div class="prow">
+            <button class="btn" id="dlAudio"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>تنزيل التلاوة MP3</span></button>
+            <button class="btn" id="dlText"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>تنزيل نص السورة</span></button>
+            <button class="btn" id="saveOff"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg><span>حفظ للاستماع بدون نت</span></button>
+            <select id="speed" aria-label="سرعة التلاوة"><option value="0.75">سرعة ٠٫٧٥</option><option value="1" selected>سرعة عادية</option><option value="1.25">سرعة ١٫٢٥</option><option value="1.5">سرعة ١٫٥</option></select>
+            <label><input type="checkbox" id="autoNext"> انتقل للسورة التالية تلقائيًا</label>
+          </div>
+          <div class="ahint" id="aHint"></div>
+        </div>
+        <div class="rnav">
+          <button class="btn" id="rPrev">السورة السابقة</button>
+          <button class="btn" id="rNext">السورة التالية</button>
+          <button class="btn" id="rClose">إغلاق</button>
+        </div>
+      </div>
+      <div class="rtools">
+        <div class="seg" role="group" aria-label="طريقة العرض"><button data-view="ayat" aria-pressed="true">آيات</button><button data-view="page" aria-pressed="false">صفحات المصحف</button></div>
+        <div class="seg" role="group" aria-label="التفسير"><button id="tafsirBtn" aria-pressed="false">التفسير</button></div>
+        <select id="tafsirSel" aria-label="اختر التفسير" hidden></select>
+        <div class="seg" role="group" aria-label="حجم الخط"><button id="fontDown" aria-label="تصغير الخط">أ−</button><button id="fontUp" aria-label="تكبير الخط">أ+</button></div>
+        <div class="seg" role="group" aria-label="التجويد"><button id="tajBtn" aria-pressed="false">التجويد الملوّن</button></div>
+        <div class="seg" role="group" aria-label="وضع الحفظ"><button id="hifzBtn" aria-pressed="false">وضع الحفظ</button></div>
+        <span class="small">اضغط على أي آية لتشغيلها أو حفظ مكانك أو مشاركتها</span>
+      </div>
+      <div class="hifz" id="hifzBox" hidden>
+        <div class="hgrid">
+          <label>من آية<input type="number" id="hFrom" min="1" value="1" inputmode="numeric"></label>
+          <label>إلى آية<input type="number" id="hTo" min="1" value="1" inputmode="numeric"></label>
+          <label>تكرار كل آية<select id="hEach"><option value="1">مرة</option><option value="3" selected>٣ مرات</option><option value="5">٥ مرات</option><option value="7">٧ مرات</option><option value="10">١٠ مرات</option></select></label>
+          <label>تكرار المقطع كله<select id="hRange"><option value="1">مرة</option><option value="3" selected>٣ مرات</option><option value="5">٥ مرات</option><option value="10">١٠ مرات</option><option value="0">بلا توقف</option></select></label>
+          <label>مهلة بعد كل تكرار<select id="hGap"><option value="0">بدون</option><option value="1" selected>ثانية</option><option value="2">ثانيتان</option><option value="4">٤ ثوانٍ</option></select></label>
+        </div>
+        <div class="hactions">
+          <button class="btn primary" id="hStart">ابدأ التكرار</button>
+          <button class="btn" id="hStop">إيقاف</button>
+          <label class="small"><input type="checkbox" id="hHide"> إخفاء الآيات للتسميع</label>
+        </div>
+        <p class="small" id="hStatus" aria-live="polite" style="margin-bottom:0">اختر المقطع وعدد مرات التكرار، فتُتلى الآيات آية آية بالقارئ الذي تختاره. واضغط الآية المخفية لإظهارها.</p>
+      </div>
+      <div class="tjlegend" id="tjLegend" hidden>
+        <span class="tj-n">مد طبيعي</span><span class="tj-p">مد جائز</span><span class="tj-o">مد واجب</span><span class="tj-m">مد لازم</span><span class="tj-q">قلقلة</span><span class="tj-g">غنة</span><span class="tj-f">إخفاء</span><span class="tj-a">إدغام بغنة</span><span class="tj-u">إدغام بلا غنة</span><span class="tj-i">إقلاب</span><span class="tj-h">لا يُنطق</span>
+      </div>
+      <div class="pnav" id="pnav" hidden><button class="btn" data-pg="-1">السابقة</button><span id="pgInfo"></span><button class="btn" data-pg="1">التالية</button></div>
+      <div class="mushaf" id="rText"></div>
+      <div class="pnav" id="pnav2" hidden><button class="btn" data-pg="-1">السابقة</button><span id="pgInfo2"></span><button class="btn" data-pg="1">التالية</button></div>
+    </div>
+    <div class="qgrid">
+      <div class="box" id="khatma"></div>
+      <div class="box">
+        <h3>القرآن بدون إنترنت</h3>
+        <p class="small" style="margin-top:0">احفظ نصوص السور مع التفسير على جهازك، واحفظ أي تلاوة من مشغل السورة بزر «حفظ للاستماع بدون نت».</p>
+        <button class="btn" id="saveAllText">حفظ نص القرآن كاملًا مع التفسير</button>
+        <p class="small" id="saveAllHint" aria-live="polite"></p>
+        <h4>التلاوات المحفوظة</h4>
+        <ul class="olist" id="olist"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- الإذاعات -->
+<section class="block" id="radio">
+  <div class="wrap">
+    <div class="head"><div><h2>إذاعات القرآن الكريم</h2><p class="sub">بث مباشر على مدار الساعة لكبار القراء والتفسير</p></div></div>
+    <div class="fbar"><input type="search" id="radioFilter" placeholder="ابحث باسم القارئ أو الإذاعة" aria-label="ابحث في الإذاعات"></div>
+    <div class="radios" id="radios"><p class="muted">جارٍ تحميل الإذاعات…</p></div>
+    <audio id="radioAudio" preload="none"></audio>
+  </div>
+</section>
+
+<!-- الصلاة -->
+<section class="block" id="prayer">
+  <div class="wrap">
+    <div class="head"><div><h2>مواقيت الصلاة</h2><p class="sub" id="pDate"></p></div></div>
+    <div class="ptools">
+      <select id="citySel" aria-label="اختر المدينة"></select>
+      <button class="btn" id="myLoc">استخدم موقعي</button>
+    </div>
+    <div class="times" id="times"></div>
+    <div class="notify">
+      <label><input type="checkbox" id="notifyOn"> نبّهني قبل الأذان</label>
+      <select id="notifyLead" aria-label="وقت التنبيه"><option value="0">عند الأذان</option><option value="5">قبله بـ٥ دقائق</option><option value="10">قبله بـ١٠ دقائق</option><option value="15">قبله بـ١٥ دقيقة</option></select>
+      <select id="notifySound" aria-label="صوت التنبيه"><option value="beep">نغمة قصيرة</option><option value="user">أذان من جهازي</option><option value="site">ملف adhan.mp3 مع الموقع</option></select>
+      <label class="btn" id="adhanPick" hidden>اختر ملف الأذان<input type="file" accept="audio/*" id="adhanFile" hidden></label>
+      <button class="btn" id="notifyTest">جرّب التنبيه</button>
+      <button class="btn" id="adhanStop" hidden>إيقاف الأذان</button>
+    </div>
+    <details class="psettings">
+      <summary>إعدادات المواقيت: مدينتك، وطريقة الحساب، والعصر، والضبط اليدوي</summary>
+      <div class="zform" style="margin-top:.8rem">
+        <label>ابحث عن مدينتك<span class="pair"><input id="addrIn" placeholder="مثال: طنطا، مصر"><button class="btn" id="addrBtn">ابحث</button></span></label>
+        <label>طريقة الحساب<select id="pMethodSel"></select></label>
+        <label>وقت العصر<select id="pSchool"><option value="0">الجمهور (ظل الشيء مثله)</option><option value="1">الحنفية (ظل الشيء مثليه)</option></select></label>
+      </div>
+      <p class="small">ضبط يدوي بالدقائق (+ للتأخير، − للتقديم) لو مواقيت مسجدك مختلفة:</p>
+      <div class="hgrid" id="tunes"></div>
+      <button class="btn primary" id="pSave">حفظ وتحديث المواقيت</button>
+    </details>
+    <p class="small" id="notifyHint">يعمل التنبيه والموقع مفتوح أو في الخلفية. بعض الهواتف توقفه إذا أُغلق المتصفح تمامًا، فثبّت الموقع كتطبيق لأفضل نتيجة.</p>
+    <p class="muted" id="pMethod" style="font-size:.85rem;margin-top:.6rem"></p>
+
+    <div class="two" style="margin-top:2rem">
+      <div>
+        <h3>صفة الوضوء</h3>
+        <ol class="plain">
+          <li>النية بالقلب، ثم التسمية: «بسم الله».</li>
+          <li>غسل الكفين ثلاثًا.</li>
+          <li>المضمضة والاستنشاق والاستنثار ثلاثًا.</li>
+          <li>غسل الوجه ثلاثًا.</li>
+          <li>غسل اليدين إلى المرفقين ثلاثًا، اليمنى ثم اليسرى.</li>
+          <li>مسح الرأس مرة، من مقدمه إلى قفاه ثم الرجوع، ومسح الأذنين.</li>
+          <li>غسل الرجلين إلى الكعبين ثلاثًا، اليمنى ثم اليسرى.</li>
+          <li>الذكر بعده: «أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمدًا عبده ورسوله» (مسلم).</li>
+        </ol>
+      </div>
+      <div>
+        <h3>عدد الركعات</h3>
+        <table>
+          <thead><tr><th>الصلاة</th><th>الفريضة</th><th>السنن الرواتب</th></tr></thead>
+          <tbody>
+            <tr><td>الفجر</td><td>ركعتان</td><td>ركعتان قبلها</td></tr>
+            <tr><td>الظهر</td><td>أربع</td><td>أربع قبلها وركعتان بعدها</td></tr>
+            <tr><td>العصر</td><td>أربع</td><td>—</td></tr>
+            <tr><td>المغرب</td><td>ثلاث</td><td>ركعتان بعدها</td></tr>
+            <tr><td>العشاء</td><td>أربع</td><td>ركعتان بعدها، ثم الوتر</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" style="font-size:.85rem">«من صلى اثنتي عشرة ركعة في يوم وليلة بُني له بهن بيت في الجنة» (مسلم)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- الأذكار -->
+<section class="block" id="adhkar">
+  <div class="wrap">
+    <div class="head"><div><h2>الأذكار والأدعية</h2><p class="sub">اضغط على الذكر بعد قراءته لينقص العدد حتى يكتمل</p></div>
+      <button class="btn" id="resetAdhkar">إعادة العدّ</button></div>
+    <div class="tabs scroll" role="tablist" id="adhkarTabs"></div>
+    <div class="dhikrs" id="dhikrs"></div>
+  </div>
+</section>
+
+<!-- المتابعة -->
+<section class="block" id="tracker">
+  <div class="wrap">
+    <div class="head"><div><h2>متابعتي اليومية</h2><p class="sub">علّم على ما أنجزته اليوم، وتابع أسبوعك والأيام الفاضلة القادمة</p></div></div>
+    <div class="qgrid" style="margin-top:0">
+      <div class="box">
+        <h3>اليوم</h3>
+        <div class="tchips" id="tToday"></div>
+        <p class="small" id="tStat"></p>
+        <h4>آخر ٧ أيام</h4>
+        <div class="tscroll"><table class="week" id="tWeek"></table></div>
+      </div>
+      <div class="box">
+        <h3>الأيام الفاضلة</h3>
+        <div id="fadlNow"></div>
+        <h4>مناسبات قادمة</h4>
+        <ul class="olist" id="fadlNext"></ul>
+        <p class="small">التواريخ حسب تقويم أم القرى، وقد تختلف يومًا حسب رؤية الهلال في بلدك.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- الحج والعمرة -->
+<section class="block" id="hajj">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>دليل الحج والعمرة</h2><p class="sub">من التجهيز قبل السفر إلى طواف الوداع وزيارة المدينة، على ما عليه جمهور الفقهاء</p></div>
+      <button class="btn primary noprint" id="hajjPdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>تنزيل الدليل PDF</button>
+    </div>
+
+    <div class="hbanner">
+      <svg viewBox="0 0 800 260" role="img" aria-label="رسم توضيحي للكعبة المشرفة والطائفين حولها">
+        <defs>
+          <linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1B18"/><stop offset=".65" stop-color="#15423A"/><stop offset="1" stop-color="#1D5C4C"/></linearGradient>
+          <radialGradient id="bglow" cx=".5" cy=".9" r=".55"><stop offset="0" stop-color="#E8D49A" stop-opacity=".35"/><stop offset="1" stop-color="#E8D49A" stop-opacity="0"/></radialGradient>
+          <pattern id="arch" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M6 34 V16 a11 11 0 0 1 22 0 V34z" fill="#1E4C40"/></pattern>
+          <mask id="cm"><rect width="800" height="260" fill="#fff"/><circle cx="722" cy="45" r="15" fill="#000"/></mask>
+        </defs>
+        <rect width="800" height="260" fill="url(#bsky)"/>
+        <g fill="#E8D49A" opacity=".75"><circle cx="58" cy="34" r="1.3"/><circle cx="170" cy="22" r="1"/><circle cx="250" cy="58" r="1.4"/><circle cx="330" cy="28" r="1"/><circle cx="470" cy="40" r="1.2"/><circle cx="540" cy="18" r="1"/><circle cx="610" cy="70" r="1.3"/><circle cx="770" cy="96" r="1"/><circle cx="420" cy="70" r=".9"/><circle cx="110" cy="80" r="1"/></g>
+        <circle cx="712" cy="52" r="18" fill="#E8D49A" mask="url(#cm)"/>
+        <rect y="168" width="800" height="40" fill="#0B1A17"/>
+        <rect y="172" width="800" height="36" fill="url(#arch)"/>
+        <g fill="#0B1A17">
+          <rect x="78" y="62" width="16" height="146"/><rect x="73" y="104" width="26" height="6"/><rect x="73" y="146" width="26" height="6"/><polygon points="78,62 86,30 94,62"/>
+          <rect x="146" y="88" width="14" height="120"/><rect x="141" y="122" width="24" height="6"/><polygon points="146,88 153,60 160,88"/>
+          <rect x="640" y="88" width="14" height="120"/><rect x="635" y="122" width="24" height="6"/><polygon points="640,88 647,60 654,88"/>
+          <rect x="706" y="62" width="16" height="146"/><rect x="701" y="104" width="26" height="6"/><rect x="701" y="146" width="26" height="6"/><polygon points="706,62 714,30 722,62"/>
+        </g>
+        <rect width="800" height="260" fill="url(#bglow)"/>
+        <ellipse cx="400" cy="232" rx="380" ry="34" fill="#E7E1D1"/>
+        <g fill="none" stroke="#CDC4AE" stroke-width="1"><ellipse cx="400" cy="232" rx="300" ry="27"/><ellipse cx="400" cy="232" rx="220" ry="20"/><ellipse cx="400" cy="232" rx="140" ry="13"/></g>
+        <g id="pilgrims"></g>
+        <polygon points="338,128 400,110 462,128 400,146" fill="#2A2A2A"/>
+        <polygon points="338,128 400,146 400,228 338,210" fill="#161616"/>
+        <polygon points="400,146 462,128 462,210 400,228" fill="#0C0C0C"/>
+        <polygon points="338,146 400,164 400,172 338,154" fill="#C9A24E"/>
+        <polygon points="400,164 462,146 462,154 400,172" fill="#C9A24E"/>
+        <polygon points="420,180 442,174 442,206 420,212" fill="#C9A24E"/>
+        <path d="M336 206 Q 298 222 316 236 Q 344 247 374 237" fill="none" stroke="#F4EFE2" stroke-width="4"/>
+        <g id="pilgrimsFront"></g>
+      </svg>
+    </div>
+
+    <div class="tabs scroll noprint" role="tablist" id="hajjTabs">
+      <button role="tab" aria-selected="false" data-p="prep">قبل السفر</button>
+      <button role="tab" aria-selected="true" data-p="umrah">العمرة خطوة بخطوة</button>
+      <button role="tab" aria-selected="false" data-p="hajjdays">الحج يومًا بيوم</button>
+      <button role="tab" aria-selected="false" data-p="ihram">الإحرام والمواقيت</button>
+      <button role="tab" aria-selected="false" data-p="pillars">الأركان والواجبات</button>
+      <button role="tab" aria-selected="false" data-p="fidya">الفدية والكفارات</button>
+      <button role="tab" aria-selected="false" data-p="women">أحكام المرأة</button>
+      <button role="tab" aria-selected="false" data-p="mistakes">أخطاء شائعة</button>
+      <button role="tab" aria-selected="false" data-p="madinah">زيارة المدينة</button>
+      <button role="tab" aria-selected="false" data-p="duas">أدعية المناسك</button>
+    </div>
+
+    <!-- قبل السفر -->
+    <div class="hpanel" id="prep" data-kw="السفر تجهيز شنطة" data-label="قبل السفر" hidden>
+      <div class="two">
+        <div>
+          <h3>الاستعداد الشرعي</h3>
+          <ol class="plain">
+            <li>إخلاص النية لله، والتوبة الصادقة من الذنوب.</li>
+            <li>ردّ المظالم إلى أهلها، وقضاء الديون الحالّة أو استئذان أصحابها، وكتابة الوصية.</li>
+            <li>أن تكون نفقة الحج أو العمرة من مال حلال.</li>
+            <li>تعلّم أحكام المناسك قبل السفر، فمن عرف ما يفعل اطمأن قلبه وتفرغ للعبادة.</li>
+            <li>اختيار رفقة صالحة تعين على الطاعة وتذكّر عند النسيان.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>الاستعداد العملي</h3>
+          <ol class="plain">
+            <li>العمرة يُحجز موعدها وتصريحها عبر تطبيق «نسك» أو شركة معتمدة، والحج عبر القنوات الرسمية في بلدك. تحقّق من آخر التنظيمات قبل السفر.</li>
+            <li>راجع الاشتراطات الصحية واللقاحات المطلوبة من الجهات الرسمية، واصطحب أدويتك الدائمة مع وصفتها.</li>
+            <li>عوّد نفسك على المشي قبل السفر بأسابيع، وجرّب الحذاء الذي ستمشي به.</li>
+            <li>احفظ رقم مرشد الحملة وعنوان الفندق، واتفق مع رفقتك على نقطة لقاء معروفة عند أحد أبواب الحرم.</li>
+          </ol>
+        </div>
+      </div>
+
+      <h3>قائمة التجهيز</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">علّم على ما جهّزته، ويُحفظ اختيارك على هذا الجهاز.</p>
+      <ul class="check" id="checklist"></ul>
+
+      <h3>دعاء السفر</h3>
+      <div class="dua"><p>اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ</p><small>رواه مسلم</small></div>
+    </div>
+
+    <!-- العمرة -->
+    <div class="hpanel" id="umrah" data-kw="عمرة طواف سعي" data-label="العمرة خطوة بخطوة">
+      <div class="talbiya">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ،<br>إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ</div>
+      <div class="flow" aria-label="أعمال العمرة بالترتيب"><span>الإحرام</span><i>←</i><span>الطواف</span><i>←</i><span>ركعتا الطواف</span><i>←</i><span>السعي</span><i>←</i><span>الحلق أو التقصير</span><span class="muted" style="border:0;background:none">نحو ٣ إلى ٤ ساعات</span></div>
+      <ol class="steps">
+        <li><h4>الإحرام من الميقات</h4>
+          <p>الإحرام هو نية الدخول في النسك، وليس مجرد لبس الثياب.</p>
+          <ul class="sub">
+            <li>قبل الميقات: يغتسل، ويقلّم أظافره ويأخذ من شعره إن احتاج، ويتطيب في بدنه لا في ثياب الإحرام.</li>
+            <li>يلبس الرجل إزارًا ورداءً أبيضين نظيفين ونعلين، وتلبس المرأة ثيابها الساترة المعتادة بلا نقاب ولا قفازين.</li>
+            <li>عند الميقات ينوي بقلبه ويقول: <span class="say">«لَبَّيْكَ عُمْرَةً»</span>. ومن خاف عائقًا كمرض اشترط: <span class="say">«فَإِنْ حَبَسَنِي حَابِسٌ فَمَحِلِّي حَيْثُ حَبَسْتَنِي»</span>.</li>
+            <li>ليس للإحرام صلاة مخصوصة، وإن وافق وقت فريضة أحرم بعدها.</li>
+            <li>في الطائرة: البس الإحرام في المطار، وانوِ عند إعلان الطاقم الاقتراب من الميقات، ولا تؤخر النية حتى تنزل جدة.</li>
+          </ul></li>
+        <li><h4>التلبية في الطريق</h4><p>يكثر منها من الميقات حتى يصل، ويرفع الرجل بها صوته وتُسرّ بها المرأة، ويقطعها عند بدء الطواف.</p></li>
+        <li><h4>دخول المسجد الحرام</h4>
+          <ul class="sub">
+            <li>يقدّم رجله اليمنى ويقول: <span class="say">«بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ»</span>.</li>
+            <li>يتوضأ قبل الطواف، فالطهارة شرط لصحته عند جمهور العلماء.</li>
+            <li>يحفظ رقم الباب الذي دخل منه ليعود إليه.</li>
+          </ul></li>
+        <li><h4>الطواف حول الكعبة سبعة أشواط</h4>
+          <ul class="sub">
+            <li>يضطبع الرجل قبل أن يبدأ: يجعل وسط الرداء تحت إبطه الأيمن وطرفيه على كتفه الأيسر، في هذا الطواف فقط.</li>
+            <li>يبدأ من محاذاة الحجر الأسود، ويستلمه بيده اليمنى ويقبّله إن تيسّر، وإلا أشار إليه بيده من بعيد قائلًا: <span class="say">«بِسْمِ اللَّهِ، وَاللَّهُ أَكْبَرُ»</span>، ولا يزاحم.</li>
+            <li>يجعل الكعبة عن يساره، ويطوف من وراء حِجر إسماعيل لأنه من الكعبة.</li>
+            <li>يرمُل الرجل في الأشواط الثلاثة الأولى (إسراع مع تقارب الخطى)، ويمشي في الأربعة الباقية.</li>
+            <li>يستلم الركن اليماني بيده إن تيسّر بلا تقبيل، ولا يشير إليه إن لم يستطع.</li>
+            <li>بين الركن اليماني والحجر الأسود يقول: <span class="say">«رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ»</span>.</li>
+            <li>ليس لكل شوط دعاء مخصوص؛ يدعو بما شاء ويذكر الله ويقرأ القرآن.</li>
+            <li>إن أقيمت الصلاة صلّى مع الناس ثم أكمل من حيث توقف. وإن شكّ في العدد بنى على الأقل.</li>
+          </ul></li>
+        <li><h4>ركعتا الطواف وماء زمزم</h4>
+          <ul class="sub">
+            <li>يغطي الرجل كتفه بعد انتهاء الطواف.</li>
+            <li>يتقدم إلى مقام إبراهيم قارئًا: ﴿وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى﴾، ويصلي خلفه ركعتين إن تيسّر وإلا ففي أي مكان من المسجد، بالكافرون والإخلاص.</li>
+            <li>يشرب من زمزم ويدعو بما شاء، ثم يستلم الحجر الأسود إن تيسّر قبل الذهاب إلى المسعى.</li>
+          </ul></li>
+        <li><h4>السعي بين الصفا والمروة سبعة أشواط</h4>
+          <ul class="sub">
+            <li>إذا دنا من الصفا قرأ: ﴿إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ﴾ وقال: «أبدأ بما بدأ الله به» — في أول مرة فقط.</li>
+            <li>يصعد الصفا ويستقبل الكعبة ويرفع يديه، ويقول ثلاثًا ويدعو بين كل مرة: <span class="say">«لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ»</span>.</li>
+            <li>يسرع الرجل بين العلمين الأخضرين، ويمشي في باقي المسافة، ويفعل على المروة كما فعل على الصفا.</li>
+            <li>الذهاب من الصفا إلى المروة شوط، والرجوع شوط، فيبدأ بالصفا وينتهي بالمروة.</li>
+            <li>لا تشترط الطهارة للسعي عند جمهور العلماء وإن كانت أفضل، ويجوز السعي على العربة لمن احتاج.</li>
+          </ul></li>
+        <li><h4>الحلق أو التقصير</h4>
+          <ul class="sub">
+            <li>الحلق أفضل للرجل، والتقصير يكون من جميع الرأس لا من شعرات متفرقة.</li>
+            <li>المرأة تجمع شعرها وتقص من أطرافه قدر أنملة، نحو ٢ سم، ولا تحلق.</li>
+            <li>وبهذا تمت العمرة، وحلّ للمعتمر كل ما حُرّم عليه بالإحرام.</li>
+          </ul></li>
+      </ol>
+
+      <div class="two" style="margin-top:1rem">
+        <figure class="ill">
+          <svg viewBox="0 0 360 360" role="img" aria-label="مخطط الطواف من أعلى: يبدأ الطائف من الحجر الأسود ويدور عكس عقارب الساعة والكعبة عن يساره">
+            <circle cx="180" cy="180" r="152" class="gsf"/>
+            <circle cx="180" cy="180" r="125" fill="none" class="grs" stroke-width="2" stroke-dasharray="6 6"/>
+            <g class="grf"><polygon points="170,55 186,47 186,63"/><polygon points="55,190 47,174 63,174"/><polygon points="190,305 174,297 174,313"/><polygon points="305,170 297,186 313,186"/></g>
+            <line x1="230" y1="180" x2="332" y2="180" class="gl" stroke-width="3"/>
+            <path d="M180 135 A 34 34 0 0 0 135 180" fill="none" class="gl" stroke-width="3"/>
+            <polygon points="180,135 225,180 180,225 135,180" class="kb gl" stroke-width="1.5"/>
+            <line x1="198" y1="153" x2="211" y2="166" class="gl" stroke-width="4"/>
+            <circle cx="225" cy="180" r="5.5" fill="#444" class="gl" stroke-width="2"/>
+            <rect x="227" y="116" width="11" height="11" rx="2" class="gf" transform="rotate(45 232.5 121.5)"/>
+            <text x="180" y="185" text-anchor="middle" style="fill:#E6D29B;font-family:var(--serif);font-size:15px">الكعبة</text>
+            <text x="266" y="171" text-anchor="middle" class="tg">ابدأ هنا</text>
+            <text x="262" y="201" text-anchor="middle" class="t">الحجر الأسود</text>
+            <text x="246" y="105" text-anchor="middle" class="t">مقام إبراهيم</text>
+            <text x="104" y="124" text-anchor="middle" class="t">حِجر إسماعيل</text>
+            <text x="180" y="246" text-anchor="middle" class="t">الركن اليماني</text>
+            <text x="180" y="86" text-anchor="middle" class="tm">عكس اتجاه عقارب الساعة</text>
+          </svg>
+          <figcaption>الطواف: سبعة أشواط تبدأ وتنتهي عند الحجر الأسود، والكعبة عن يسارك، ومن وراء الحِجر</figcaption>
+        </figure>
+        <figure class="ill">
+          <svg class="wide" viewBox="0 0 640 200" role="img" aria-label="مخطط السعي: سبعة أشواط تبدأ من الصفا وتنتهي بالمروة">
+            <rect x="88" y="70" width="464" height="52" rx="8" class="gsf"/>
+            <rect x="380" y="64" width="80" height="64" class="grf" opacity=".16"/>
+            <line x1="380" y1="62" x2="380" y2="130" class="grs" stroke-width="4"/>
+            <line x1="460" y1="62" x2="460" y2="130" class="grs" stroke-width="4"/>
+            <path d="M548 126 Q 588 36 628 126 Z" class="lf"/>
+            <path d="M12 126 Q 52 46 92 126 Z" class="lf"/>
+            <line x1="540" y1="86" x2="112" y2="86" class="grs" stroke-width="2.5"/>
+            <polygon points="100,86 114,79 114,93" class="grf"/>
+            <line x1="100" y1="106" x2="528" y2="106" class="gl" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <polygon points="540,106 526,99 526,113" class="gf"/>
+            <text x="588" y="150" text-anchor="middle" class="tb">الصفا</text>
+            <text x="588" y="170" text-anchor="middle" class="tg">البداية</text>
+            <text x="52" y="150" text-anchor="middle" class="tb">المروة</text>
+            <text x="52" y="170" text-anchor="middle" class="tm">نهاية الشوط السابع</text>
+            <text x="420" y="52" text-anchor="middle" class="tg">العلمان الأخضران: يسرع الرجل</text>
+            <text x="240" y="60" text-anchor="middle" class="t">ذهابًا: ١، ٣، ٥، ٧</text>
+            <text x="240" y="142" text-anchor="middle" class="t">إيابًا: ٢، ٤، ٦</text>
+            <text x="320" y="190" text-anchor="middle" class="tm">طول الشوط الواحد نحو ٤٠٠ متر — رسم توضيحي</text>
+          </svg>
+          <figcaption>السعي: الذهاب شوط والعودة شوط، فيكون الختام عند المروة</figcaption>
+        </figure>
+      </div>
+
+      <div class="laps noprint" id="laps">
+        <button class="lapbtn" id="lapBtn" aria-label="سجّل انتهاء شوط">٠</button>
+        <div>
+          <h3>عدّاد الأشواط</h3>
+          <div class="tabs" id="lapMode" role="group" aria-label="نوع العدّ" style="margin-bottom:.3rem"><button aria-selected="true" data-m="tawaf">الطواف</button><button aria-selected="false" data-m="sai">السعي</button></div>
+          <div class="lapdots" id="lapDots"></div>
+          <div class="lapmsg" id="lapMsg" aria-live="polite"></div>
+          <div class="hactions"><button class="btn" id="lapUndo">تراجع شوط</button><button class="btn" id="lapReset">ابدأ من جديد</button></div>
+        </div>
+      </div>
+      <p class="note">«العمرة إلى العمرة كفارة لما بينهما، والحج المبرور ليس له جزاء إلا الجنة» — متفق عليه.</p>
+    </div>
+
+    <!-- الحج -->
+    <div class="hpanel" id="hajjdays" data-kw="حج مناسك عرفة منى مزدلفة جمرات" data-label="الحج يومًا بيوم" hidden>
+      <h3>أنواع النسك</h3>
+      <div class="tscroll">
+      <table>
+        <thead><tr><th>النسك</th><th>صفته</th><th>الهدي</th></tr></thead>
+        <tbody>
+          <tr><td>التمتع</td><td>يحرم بالعمرة في أشهر الحج ويتحلل منها، ثم يحرم بالحج يوم التروية من مكانه. وهو الأفضل عند كثير من العلماء لمن لم يسق الهدي.</td><td>واجب</td></tr>
+          <tr><td>القِران</td><td>يحرم بالعمرة والحج معًا ويبقى محرمًا حتى يوم النحر، ويكفيه طواف واحد وسعي واحد.</td><td>واجب</td></tr>
+          <tr><td>الإفراد</td><td>يحرم بالحج وحده، ويبقى محرمًا حتى يوم النحر.</td><td>لا يجب</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>خريطة التنقل في المشاعر</h3>
+      <figure class="ill">
+        <svg class="wide" viewBox="0 0 720 280" role="img" aria-label="خريطة توضيحية للتنقل: من المسجد الحرام إلى منى ثم عرفات ثم مزدلفة ثم العودة إلى منى ومكة">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gf"/></marker></defs>
+          <path d="M618 158 Q 560 112 494 118" fill="none" class="gl" stroke-width="2.5" marker-end="url(#ah)"/>
+          <path d="M448 110 Q 290 30 134 104" fill="none" class="gl" stroke-width="2.5" marker-end="url(#ah)"/>
+          <path d="M128 140 Q 205 196 280 180" fill="none" class="gl" stroke-width="2.5" marker-end="url(#ah)"/>
+          <path d="M320 172 Q 402 168 456 138" fill="none" class="gl" stroke-width="2.5" marker-end="url(#ah)"/>
+          <path d="M492 136 Q 560 196 616 180" fill="none" class="grs" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+          <circle cx="640" cy="170" r="26" class="gsf"/><rect x="632" y="162" width="16" height="16" class="kb"/><rect x="632" y="166" width="16" height="2.5" class="gf"/>
+          <circle cx="470" cy="122" r="26" class="gsf"/>
+          <g class="pf gl" stroke-width="1.2"><polygon points="452,132 460,116 468,132"/><polygon points="464,132 472,112 480,132"/><polygon points="476,132 484,118 492,132"/></g>
+          <circle cx="300" cy="176" r="24" class="gsf"/>
+          <g class="gf"><circle cx="292" cy="178" r="2.6"/><circle cx="300" cy="172" r="2.6"/><circle cx="307" cy="180" r="2.6"/><circle cx="298" cy="184" r="2.6"/><circle cx="306" cy="171" r="2"/></g>
+          <circle cx="110" cy="122" r="28" class="gsf"/><path d="M86 136 L110 100 L134 136Z" class="lf"/><rect x="108.5" y="93" width="3" height="10" class="gf"/>
+          <text x="640" y="214" text-anchor="middle" class="tb">المسجد الحرام</text>
+          <text x="470" y="80" text-anchor="middle" class="tb">منى</text>
+          <text x="470" y="164" text-anchor="middle" class="tm">٨، ثم ١٠ إلى ١٣</text>
+          <text x="300" y="220" text-anchor="middle" class="tb">مزدلفة</text>
+          <text x="110" y="172" text-anchor="middle" class="tb">عرفات</text>
+          <text x="110" y="84" text-anchor="middle" class="tm">جبل الرحمة</text>
+          <text x="562" y="112" text-anchor="middle" class="tg">٨ ذو الحجة</text>
+          <text x="290" y="54" text-anchor="middle" class="tg">صباح ٩ ذو الحجة</text>
+          <text x="196" y="205" text-anchor="middle" class="tg">بعد غروب ٩</text>
+          <text x="398" y="190" text-anchor="middle" class="tg">فجر ١٠</text>
+          <text x="522" y="198" text-anchor="middle" class="tm">طواف الإفاضة</text>
+          <text x="360" y="268" text-anchor="middle" class="tm">رسم توضيحي للترتيب وليس بمقياس رسم</text>
+        </svg>
+        <figcaption>ترتيب التنقل في أيام الحج</figcaption>
+      </figure>
+
+      <ol class="steps">
+        <li><span class="day">قبل ٨ ذو الحجة — عند الوصول</span><h4>العمرة أو طواف القدوم</h4><p>المتمتع يؤدي عمرته كاملة ثم يتحلل وينتظر يوم التروية. أما القارن والمفرد فيطوفان طواف القدوم وهو سنة، ولهما أن يسعيا بعده سعي الحج، ويبقيان على إحرامهما.</p></li>
+        <li><span class="day">٨ ذو الحجة — يوم التروية</span><h4>الإحرام والتوجه إلى منى</h4><p>يحرم المتمتع بالحج من مكانه بمكة ضحى، ويتوجه الجميع إلى منى.</p>
+          <ul class="sub">
+            <li>يغتسل ويتطيب ويلبس الإحرام، وينوي قائلًا: <span class="say">«لَبَّيْكَ حَجًّا»</span>، ويكثر من التلبية.</li>
+            <li>يصلي بمنى الظهر والعصر والمغرب والعشاء وفجر يوم عرفة، كل صلاة في وقتها، مع قصر الرباعية دون جمع.</li>
+            <li>المبيت بمنى هذه الليلة سنة، فمن ذهب إلى عرفة مباشرة فلا شيء عليه.</li>
+          </ul></li>
+        <li><span class="day">٩ ذو الحجة — يوم عرفة</span><h4>الوقوف بعرفة</h4><p>الوقوف بعرفة ركن الحج الأعظم: «الحج عرفة».</p>
+          <ul class="sub">
+            <li>بعد شروق الشمس يسير إلى عرفة، ويصلي الظهر والعصر جمع تقديم وقصرًا بأذان وإقامتين.</li>
+            <li>يتأكد أنه داخل حدود عرفة باللوحات الإرشادية، ولا يلزم صعود جبل الرحمة ولا رؤيته.</li>
+            <li>يتفرغ للذكر والدعاء مستقبلًا القبلة رافعًا يديه، وخير الدعاء: <span class="say">«لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ»</span> (الترمذي).</li>
+            <li>لا يصوم الحاج هذا اليوم، ليتقوى على الدعاء.</li>
+            <li>يبقى إلى غروب الشمس، ووقت الوقوف يمتد إلى فجر يوم النحر لمن فاته النهار.</li>
+          </ul></li>
+        <li><span class="day">ليلة ١٠ ذو الحجة</span><h4>المبيت بمزدلفة</h4>
+          <ul class="sub">
+            <li>بعد الغروب يدفع إلى مزدلفة بسكينة مع التلبية، فيصلي بها المغرب والعشاء جمعًا وقصرًا للعشاء أول ما يصل.</li>
+            <li>يبيت بها، ويصلي الفجر، ثم يقف عند المشعر الحرام أو في أي مكان منها يذكر الله ويدعو حتى يسفر جدًا، ثم يدفع إلى منى قبل طلوع الشمس.</li>
+            <li>يجوز للضعفاء والنساء ومرافقيهم الدفع بعد منتصف الليل.</li>
+            <li>يلتقط الحصى من أي مكان، بحجم أكبر قليلًا من حبة الحمص: سبع ليوم العيد، وتسع وأربعون للمتعجل، وسبعون لغيره.</li>
+          </ul></li>
+        <li><span class="day">١٠ ذو الحجة — يوم النحر والعيد</span><h4>الرمي ثم النحر ثم الحلق ثم الطواف</h4>
+          <ul class="sub">
+            <li>يرمي جمرة العقبة وحدها بسبع حصيات متعاقبات، يكبر مع كل حصاة، ويقطع التلبية مع أول حصاة.</li>
+            <li>يذبح الهدي إن كان متمتعًا أو قارنًا، ويقول: «بسم الله والله أكبر». ومن لم يجد الهدي صام ثلاثة أيام في الحج وسبعة إذا رجع.</li>
+            <li>يحلق أو يقصر، فيحل له كل شيء إلا النساء — وهذا التحلل الأول، ويحصل عند كثير من العلماء بفعل اثنين من ثلاثة: الرمي والحلق والطواف.</li>
+            <li>ينزل إلى مكة فيطوف طواف الإفاضة، ويسعى المتمتع، ويسعى القارن والمفرد إن لم يسعيا بعد طواف القدوم، فيحصل التحلل الكامل.</li>
+            <li>الأفضل هذا الترتيب، ولا حرج في تقديم بعضها على بعض: «افعل ولا حرج».</li>
+          </ul></li>
+        <li><span class="day">١١ و١٢ و١٣ ذو الحجة — أيام التشريق</span><h4>المبيت بمنى ورمي الجمرات الثلاث</h4>
+          <ul class="sub">
+            <li>يبيت بمنى أكثر الليل، ويرمي كل يوم بعد زوال الشمس الجمرات الثلاث بالترتيب: الصغرى ثم الوسطى ثم الكبرى، سبع حصيات لكل جمرة، أي ٢١ حصاة في اليوم.</li>
+            <li>يقف بعد الصغرى والوسطى مستقبلًا القبلة يدعو طويلًا، ولا يقف بعد الكبرى.</li>
+            <li>يمتد وقت الرمي إلى الغروب، وأجاز كثير من العلماء الرمي ليلًا لشدة الزحام.</li>
+            <li>من أراد التعجل خرج من منى يوم ١٢ قبل غروب الشمس بعد الرمي، فإن غربت عليه وهو بها لزمه المبيت ورمي اليوم الثالث عشر.</li>
+          </ul></li>
+        <li><span class="day">عند السفر</span><h4>طواف الوداع</h4><p>يطوف سبعة أشواط بلا سعي ليكون آخر عهده بالبيت، ثم يسافر. ويسقط عن الحائض والنفساء. ومن أخّر طواف الإفاضة إلى وقت سفره أجزأه عن الوداع.</p></li>
+      </ol>
+
+      <figure class="ill">
+        <svg class="wide" viewBox="0 0 600 180" role="img" aria-label="ترتيب رمي الجمرات أيام التشريق: الصغرى ثم الوسطى ثم الكبرى">
+          <line x1="20" y1="122" x2="580" y2="122" class="ls" stroke-width="2"/>
+          <g><ellipse cx="470" cy="122" rx="54" ry="10" class="gsf"/><rect x="440" y="70" width="60" height="50" rx="4" class="lf gl" stroke-width="1.5"/></g>
+          <g><ellipse cx="300" cy="122" rx="54" ry="10" class="gsf"/><rect x="270" y="70" width="60" height="50" rx="4" class="lf gl" stroke-width="1.5"/></g>
+          <g><ellipse cx="130" cy="122" rx="60" ry="11" class="gsf"/><rect x="96" y="62" width="68" height="58" rx="4" class="lf gl" stroke-width="1.5"/></g>
+          <g class="gf"><circle cx="470" cy="40" r="13"/><circle cx="300" cy="40" r="13"/><circle cx="130" cy="40" r="13"/></g>
+          <g style="fill:var(--paper);font-family:var(--kufi);font-size:13px;font-weight:700" text-anchor="middle"><text x="470" y="45">١</text><text x="300" y="45">٢</text><text x="130" y="45">٣</text></g>
+          <text x="470" y="100" text-anchor="middle" class="t">الصغرى</text>
+          <text x="300" y="100" text-anchor="middle" class="t">الوسطى</text>
+          <text x="130" y="96" text-anchor="middle" class="t">الكبرى</text>
+          <text x="130" y="112" text-anchor="middle" class="tm">جمرة العقبة</text>
+          <text x="470" y="148" text-anchor="middle" class="tm">٧ حصيات ثم قف وادعُ</text>
+          <text x="300" y="148" text-anchor="middle" class="tm">٧ حصيات ثم قف وادعُ</text>
+          <text x="130" y="148" text-anchor="middle" class="tm">٧ حصيات ولا وقوف</text>
+          <line x1="520" y1="168" x2="44" y2="168" class="grs" stroke-width="1.5" marker-end="url(#ah)"/>
+          <text x="556" y="172" text-anchor="middle" class="tg" style="font-size:11px">اتجاه مكة</text>
+        </svg>
+        <figcaption>يوم العيد تُرمى الكبرى وحدها، وأيام التشريق الثلاث بالترتيب</figcaption>
+      </figure>
+    </div>
+
+    <!-- الإحرام -->
+    <div class="hpanel" id="ihram" data-kw="ميقات مواقيت إحرام محظورات" data-label="الإحرام والمواقيت" hidden>
+      <div class="two">
+        <div>
+          <h3>المواقيت المكانية</h3>
+          <div class="tscroll">
+          <table>
+            <thead><tr><th>الميقات</th><th>لأهل</th><th>المسافة التقريبية من مكة</th></tr></thead>
+            <tbody>
+              <tr><td>ذو الحليفة</td><td>المدينة ومن مرّ بها (أبيار علي)</td><td>نحو ٤٢٠ كم</td></tr>
+              <tr><td>الجحفة</td><td>مصر والشام والمغرب، ويُحرم الناس اليوم من رابغ</td><td>نحو ١٨٠ كم</td></tr>
+              <tr><td>قرن المنازل</td><td>نجد والطائف (السيل الكبير)</td><td>نحو ٨٠ كم</td></tr>
+              <tr><td>يلملم</td><td>اليمن (السعدية)</td><td>نحو ١٠٠ كم</td></tr>
+              <tr><td>ذات عرق</td><td>العراق</td><td>نحو ١٠٠ كم</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p class="note">القادم من مصر بالطائرة إلى جدة يُحرم عند محاذاة رابغ وهو في الجو، والقادم إلى المدينة أولًا يُحرم من ذي الحليفة عند خروجه إلى مكة. ومن كان مسكنه دون المواقيت أحرم من مكانه، وأهل مكة يحرمون بالحج من مكة وبالعمرة من الحِلّ كالتنعيم.</p>
+        </div>
+        <figure class="ill">
+          <svg viewBox="0 0 400 400" role="img" aria-label="خريطة توضيحية لمواقع المواقيت الخمسة حول مكة">
+            <path d="M0 0 L118 0 Q 80 120 62 220 Q 44 320 92 400 L0 400Z" class="sea"/>
+            <text x="38" y="250" text-anchor="middle" class="tm" transform="rotate(-80 38 250)">البحر الأحمر</text>
+            <g class="ls" stroke-width="1.5" stroke-dasharray="4 5"><line x1="215" y1="228" x2="250" y2="40"/><line x1="215" y1="228" x2="128" y2="128"/><line x1="215" y1="228" x2="328" y2="112"/><line x1="215" y1="228" x2="332" y2="232"/><line x1="215" y1="228" x2="248" y2="350"/></g>
+            <circle cx="215" cy="228" r="20" class="gsf"/><rect x="207" y="220" width="16" height="16" class="kb"/><rect x="207" y="224" width="16" height="2.5" class="gf"/>
+            <text x="215" y="268" text-anchor="middle" class="tb">مكة</text>
+            <g class="grf" stroke="var(--paper)" stroke-width="2"><circle cx="250" cy="40" r="7"/><circle cx="128" cy="128" r="7"/><circle cx="328" cy="112" r="7"/><circle cx="332" cy="232" r="7"/><circle cx="248" cy="350" r="7"/></g>
+            <text x="250" y="24" text-anchor="middle" class="t" font-weight="700">ذو الحليفة</text><text x="292" y="45" text-anchor="start" class="tm">المدينة</text>
+            <text x="128" y="112" text-anchor="middle" class="t" font-weight="700">الجحفة (رابغ)</text><text x="128" y="150" text-anchor="middle" class="tm">مصر والشام</text>
+            <text x="328" y="96" text-anchor="middle" class="t" font-weight="700">ذات عرق</text><text x="328" y="134" text-anchor="middle" class="tm">العراق</text>
+            <text x="332" y="216" text-anchor="middle" class="t" font-weight="700">قرن المنازل</text><text x="332" y="254" text-anchor="middle" class="tm">نجد</text>
+            <text x="248" y="376" text-anchor="middle" class="t" font-weight="700">يلملم</text><text x="248" y="392" text-anchor="middle" class="tm">اليمن</text>
+          </svg>
+          <figcaption>مواقع المواقيت حول مكة — رسم تقريبي للاتجاهات</figcaption>
+        </figure>
+      </div>
+      <div class="two">
+        <div>
+          <h3>محظورات الإحرام</h3>
+          <ol class="plain">
+            <li>إزالة الشعر وتقليم الأظافر.</li>
+            <li>استعمال الطيب في البدن أو الثوب بعد الإحرام.</li>
+            <li>لبس المخيط للرجل، وهو ما فُصّل على البدن كالقميص والسروال والجوارب.</li>
+            <li>تغطية الرأس بملاصق للرجل كالطاقية والشماغ.</li>
+            <li>لبس النقاب والقفازين للمرأة.</li>
+            <li>قتل صيد البر أو التعرض له.</li>
+            <li>عقد النكاح لنفسه أو لغيره.</li>
+            <li>الجماع ومقدماته، وهو أشدها.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>ما يُباح للمحرم</h3>
+          <ol class="plain">
+            <li>الاغتسال وتغيير ملابس الإحرام بأخرى نظيفة.</li>
+            <li>لبس الساعة والنظارة والخاتم والحزام لحفظ النقود.</li>
+            <li>الاستظلال بالمظلة والخيمة وسقف السيارة.</li>
+            <li>استعمال الصابون والمناديل غير المعطّرة.</li>
+            <li>حك الرأس والبدن برفق ولو سقطت شعرة بغير قصد.</li>
+            <li>لبس الحذاء المفتوح، ولبس الخفين لمن لم يجد النعلين.</li>
+          </ol>
+          <p class="note">من فعل محظورًا ناسيًا أو جاهلًا فلا شيء عليه عند كثير من العلماء، ويزيله فور التذكر. ومن تعمّد فعليه الفدية بحسب نوع المحظور — انظر تبويب «الفدية والكفارات».</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- الأركان -->
+    <div class="hpanel" id="pillars" data-kw="أركان واجبات سنن" data-label="الأركان والواجبات" hidden>
+      <p class="note" style="margin-top:0">الركن لا يصح النسك إلا به ولا يُجبر بشيء، والواجب من تركه صح نسكه وجبره بدم، والسنة لا شيء في تركها لكن يفوته أجرها.</p>
+      <div class="two">
+        <div>
+          <h3>أركان الحج</h3>
+          <ol class="plain"><li>الإحرام (نية الدخول في النسك).</li><li>الوقوف بعرفة.</li><li>طواف الإفاضة.</li><li>السعي بين الصفا والمروة.</li></ol>
+          <h3 style="margin-top:1.5rem">أركان العمرة</h3>
+          <ol class="plain"><li>الإحرام.</li><li>الطواف.</li><li>السعي.</li></ol>
+          <h3 style="margin-top:1.5rem">واجبات العمرة</h3>
+          <ol class="plain"><li>الإحرام من الميقات.</li><li>الحلق أو التقصير.</li></ol>
+        </div>
+        <div>
+          <h3>واجبات الحج</h3>
+          <ol class="plain">
+            <li>الإحرام من الميقات.</li>
+            <li>الوقوف بعرفة إلى غروب الشمس لمن وقف نهارًا.</li>
+            <li>المبيت بمزدلفة.</li>
+            <li>المبيت بمنى ليالي أيام التشريق.</li>
+            <li>رمي الجمار مرتبة.</li>
+            <li>الحلق أو التقصير.</li>
+            <li>طواف الوداع.</li>
+          </ol>
+          <h3 style="margin-top:1.5rem">من سنن الحج</h3>
+          <ol class="plain">
+            <li>الاغتسال والتطيب للإحرام.</li>
+            <li>طواف القدوم للقارن والمفرد.</li>
+            <li>الرمل والاضطباع في طواف القدوم أو العمرة.</li>
+            <li>المبيت بمنى ليلة عرفة.</li>
+            <li>الإكثار من التلبية والذكر.</li>
+            <li>الوقوف للدعاء عند المشعر الحرام وبعد الجمرتين الصغرى والوسطى.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="note">في عدّ بعض الأركان والواجبات خلاف بين المذاهب؛ والمذكور هنا قول جمهور الفقهاء. للتفصيل في حالتك اسأل مرشد حملتك أو جهة الإفتاء.</p>
+    </div>
+
+    <!-- الفدية -->
+    <div class="hpanel" id="fidya" data-kw="فدية كفارة دم" data-label="الفدية والكفارات" hidden>
+      <div class="tscroll">
+      <table>
+        <thead><tr><th>المخالفة</th><th>ما يلزم</th></tr></thead>
+        <tbody>
+          <tr><td>حلق الشعر، تقليم الأظافر، الطيب، لبس المخيط، تغطية الرأس، النقاب والقفازان — عمدًا</td><td>فدية الأذى على التخيير: صيام ثلاثة أيام، أو إطعام ستة مساكين لكل مسكين نصف صاع، أو ذبح شاة. لقوله تعالى: ﴿فَفِدْيَةٌ مِنْ صِيَامٍ أَوْ صَدَقَةٍ أَوْ نُسُكٍ﴾.</td></tr>
+          <tr><td>ترك واجب من واجبات الحج أو العمرة</td><td>دم: شاة تُذبح في مكة وتوزّع على فقراء الحرم، فإن عجز صام عشرة أيام عند كثير من العلماء.</td></tr>
+          <tr><td>الجماع قبل التحلل الأول</td><td>يفسد الحج، ويلزمه المضي فيه وقضاؤه من العام القادم، وعليه بدنة.</td></tr>
+          <tr><td>الجماع بعد التحلل الأول وقبل طواف الإفاضة</td><td>لا يفسد الحج، وعليه شاة عند كثير من العلماء.</td></tr>
+          <tr><td>قتل صيد البر</td><td>جزاء مثله من النعم، أو قيمته طعامًا للمساكين، أو صيام يوم عن كل مُدّ (سورة المائدة ٩٥).</td></tr>
+          <tr><td>هدي التمتع والقِران</td><td>ليس عقوبة بل نسك شكر: شاة، أو سُبع بدنة أو بقرة. فإن لم يجد صام ثلاثة أيام في الحج وسبعة إذا رجع.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">الناسي والجاهل والمكره لا شيء عليهم في أكثر المحظورات عند كثير من العلماء، واختلفوا فيما فيه إتلاف كالحلق والصيد. التفاصيل تختلف بين المذاهب، فاسأل جهة الإفتاء في حالتك.</p>
+    </div>
+
+    <!-- المرأة -->
+    <div class="hpanel" id="women" data-kw="المرأة الحائض النساء" data-label="أحكام المرأة" hidden>
+      <ol class="plain" style="max-width:72ch">
+        <li>لا لباس مخصوص للمرأة في الإحرام؛ تلبس ثيابها الساترة غير المزيّنة، بأي لون.</li>
+        <li>لا تلبس النقاب ولا القفازين، وتسدل خمارها على وجهها إذا مرّ بها الرجال الأجانب.</li>
+        <li>يصح إحرامها وهي حائض أو نفساء، وتغتسل عند الإحرام للنظافة.</li>
+        <li>الحائض تفعل كل ما يفعله الحاج إلا الطواف حتى تطهر وتغتسل. وإن جاءها الحيض بعد الطواف وقبل السعي أكملت السعي، لأن الطهارة ليست شرطًا له.</li>
+        <li>لا رمل عليها ولا اضطباع ولا إسراع بين العلمين، ولا ترفع صوتها بالتلبية.</li>
+        <li>تقصّر من أطراف شعرها قدر أنملة ولا تحلق.</li>
+        <li>يسقط عنها طواف الوداع إن كانت حائضًا أو نفساء.</li>
+        <li>يجوز لها استعمال ما يؤخر الدورة الشهرية لتؤدي مناسكها، بعد استشارة طبيبة.</li>
+        <li>حكم سفرها للحج دون محرم محل خلاف بين العلماء؛ فلتراجع جهة الإفتاء في بلدها.</li>
+      </ol>
+      <p class="note">إن اضطرت الحائض للسفر قبل أن تطهر ولم تطف طواف الإفاضة، فلبعض العلماء رخصة في طوافها للضرورة؛ فلتسأل جهة الإفتاء قبل أن تقرر.</p>
+    </div>
+
+    <!-- أخطاء -->
+    <div class="hpanel" id="mistakes" data-kw="أخطاء" data-label="أخطاء شائعة" hidden>
+      <div class="tscroll">
+      <table>
+        <thead><tr><th>الخطأ</th><th>الصواب</th></tr></thead>
+        <tbody>
+          <tr><td>تجاوز الميقات في الطائرة دون إحرام والنية في جدة</td><td>الإحرام عند محاذاة الميقات، ومن تجاوزه رجع إليه، فإن أحرم بعده فعليه دم عند الجمهور.</td></tr>
+          <tr><td>الاضطباع من وقت الإحرام حتى نهاية العمرة</td><td>الاضطباع في الطواف فقط، ويغطي كتفه بعده.</td></tr>
+          <tr><td>قراءة دعاء مخصوص لكل شوط من كتيّب</td><td>لا دعاء مخصوص للأشواط؛ ادعُ بما تحب وبلغتك.</td></tr>
+          <tr><td>المزاحمة وإيذاء الناس لتقبيل الحجر الأسود</td><td>تقبيله سنة وإيذاء الناس محرّم؛ تكفي الإشارة من بعيد.</td></tr>
+          <tr><td>الطواف من داخل حِجر إسماعيل</td><td>الحِجر من الكعبة، فلا يصح الشوط من داخله.</td></tr>
+          <tr><td>الإشارة إلى الركن اليماني أو تقبيله</td><td>يُستلم باليد إن تيسّر فقط.</td></tr>
+          <tr><td>الرمل في كل الأشواط أو للنساء</td><td>الرمل للرجال في الأشواط الثلاثة الأولى من طواف القدوم أو العمرة.</td></tr>
+          <tr><td>قص شعرات قليلة من جانب الرأس</td><td>التقصير يعم الرأس كله، والحلق أفضل.</td></tr>
+          <tr><td>الوقوف خارج حدود عرفة أو الانصراف قبل الغروب</td><td>تأكد من اللوحات، وابقَ حتى تغرب الشمس.</td></tr>
+          <tr><td>الرمي بحصى كبير أو بالأحذية، أو الرمي بالسبع دفعة واحدة</td><td>حصى صغير بحجم أكبر قليلًا من الحمص، سبع متعاقبات مع التكبير.</td></tr>
+          <tr><td>رمي أيام التشريق قبل زوال الشمس</td><td>الرمي فيها بعد الزوال عند جمهور العلماء.</td></tr>
+          <tr><td>الانشغال بالتصوير عن العبادة</td><td>اغتنم الوقت في الدعاء والذكر، فهي أيام لا تتكرر كثيرًا.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- المدينة -->
+    <div class="hpanel" id="madinah" data-kw="المدينة المسجد النبوي" data-label="زيارة المدينة" hidden>
+      <div class="two">
+        <div>
+          <p style="margin-top:0">زيارة المسجد النبوي سنة مستقلة، ليست من أعمال الحج أو العمرة ولا شرطًا فيهما، ولا إحرام لها.</p>
+          <ol class="plain">
+            <li>ينوي زيارة المسجد النبوي للصلاة فيه: «لا تُشد الرحال إلا إلى ثلاثة مساجد: المسجد الحرام، ومسجدي هذا، والمسجد الأقصى» (متفق عليه).</li>
+            <li>الصلاة فيه خير من ألف صلاة فيما سواه إلا المسجد الحرام (متفق عليه).</li>
+            <li>الروضة الشريفة: «ما بين بيتي ومنبري روضة من رياض الجنة» (متفق عليه)، والدخول إليها بتصريح عبر تطبيق «نسك».</li>
+            <li>السلام على النبي ﷺ بأدب وخفض صوت: «السلام عليك يا رسول الله ورحمة الله وبركاته»، ثم على أبي بكر ثم عمر رضي الله عنهما، دون التمسح بالجدران أو الشبابيك.</li>
+            <li>زيارة مسجد قباء والصلاة فيه: «من تطهّر في بيته ثم أتى مسجد قباء فصلى فيه صلاة كان له كأجر عمرة» (ابن ماجه).</li>
+            <li>زيارة البقيع وشهداء أحد للسلام والدعاء: «السلام عليكم أهل الديار من المؤمنين والمسلمين، وإنا إن شاء الله بكم لاحقون، نسأل الله لنا ولكم العافية» (مسلم).</li>
+          </ol>
+          <p class="note">حديث «من صلى في مسجدي أربعين صلاة…» ضعّفه كثير من المحدثين، فلا حرج على من لم يكمل أربعين صلاة.</p>
+        </div>
+        <figure class="ill">
+          <svg viewBox="0 0 320 220" role="img" aria-label="رسم للمسجد النبوي والقبة الخضراء">
+            <rect width="320" height="220" class="gsf"/>
+            <rect x="0" y="176" width="320" height="44" class="lf"/>
+            <rect x="60" y="120" width="200" height="58" class="pf ls" stroke-width="1.5"/>
+            <g class="lf"><path d="M76 178 V150 a10 10 0 0 1 20 0 V178z"/><path d="M110 178 V150 a10 10 0 0 1 20 0 V178z"/><path d="M190 178 V150 a10 10 0 0 1 20 0 V178z"/><path d="M224 178 V150 a10 10 0 0 1 20 0 V178z"/></g>
+            <rect x="140" y="104" width="40" height="18" class="pf ls" stroke-width="1.5"/>
+            <path d="M136 106 Q 136 58 160 52 Q 184 58 184 106 Z" fill="#2F7A57"/>
+            <rect x="159" y="36" width="2.5" height="18" class="gf"/><circle cx="160.2" cy="35" r="3.5" class="gf"/>
+            <g class="pf ls" stroke-width="1.5"><rect x="28" y="60" width="16" height="118"/><rect x="276" y="60" width="16" height="118"/></g>
+            <g class="lf"><rect x="24" y="96" width="24" height="6"/><rect x="272" y="96" width="24" height="6"/><polygon points="28,60 36,30 44,60"/><polygon points="276,60 284,30 292,60"/></g>
+          </svg>
+          <figcaption>المسجد النبوي الشريف والقبة الخضراء — رسم توضيحي</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- الأدعية -->
+    <div class="hpanel" id="duas" data-kw="دعاء أدعية" data-label="أدعية المناسك" hidden>
+      <div class="two">
+        <div>
+          <div class="dua"><b>التلبية</b><p>لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ</p><small>متفق عليه</small></div>
+          <div class="dua"><b>عند دخول المسجد</b><p>بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ</p><small>مسلم وابن ماجه</small></div>
+          <div class="dua"><b>عند استلام الحجر الأسود</b><p>بِسْمِ اللَّهِ، وَاللَّهُ أَكْبَرُ</p><small>البيهقي عن ابن عمر رضي الله عنهما</small></div>
+          <div class="dua"><b>بين الركن اليماني والحجر الأسود</b><p>رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</p><small>أبو داود</small></div>
+          <div class="dua"><b>عند شرب زمزم</b><p>«مَاءُ زَمْزَمَ لِمَا شُرِبَ لَهُ» — فادعُ بما شئت من خير الدنيا والآخرة</p><small>ابن ماجه وأحمد</small></div>
+        </div>
+        <div>
+          <div class="dua"><b>على الصفا والمروة — ثلاثًا مع الدعاء بينها</b><p>اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ</p><small>مسلم</small></div>
+          <div class="dua"><b>في السعي</b><p>رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ</p><small>موقوف عن ابن مسعود وابن عمر رضي الله عنهم</small></div>
+          <div class="dua"><b>يوم عرفة</b><p>لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ</p><small>«خير الدعاء دعاء يوم عرفة» — الترمذي</small></div>
+          <div class="dua"><b>عند رمي الجمار</b><p>اللَّهُ أَكْبَرُ — مع كل حصاة</p><small>البخاري</small></div>
+          <div class="dua"><b>عند ذبح الهدي</b><p>بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ، اللَّهُمَّ هَذَا مِنْكَ وَلَكَ</p><small>أبو داود</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- الزكاة -->
+<section class="block" id="zakat">
+  <div class="wrap">
+    <div class="head"><div><h2>حاسبة الزكاة</h2><p class="sub">زكاة المال والذهب وعروض التجارة، بربع العشر (٢٫٥٪) إذا بلغ المال النصاب</p></div></div>
+    <div class="zform" id="zform">
+      <label>سعر جرام الذهب عيار ٢٤ اليوم<input id="zGold" inputmode="decimal" placeholder="مثال: ٤٥٠٠"></label>
+      <label>العملة<input id="zCur" value="جنيه"></label>
+      <label>النقود والمدخرات والحسابات البنكية<input id="zCash" inputmode="decimal" placeholder="٠"></label>
+      <label>ذهب مدّخر (بالجرام) وعياره<span class="pair"><input id="zSaved" inputmode="decimal" placeholder="٠"><select id="zSavedK"><option value="24">٢٤</option><option value="21" selected>٢١</option><option value="18">١٨</option></select></span></label>
+      <label>قيمة عروض التجارة (البضاعة المعدّة للبيع)<input id="zTrade" inputmode="decimal" placeholder="٠"></label>
+      <label>ديون لك مرجوّة السداد<input id="zRecv" inputmode="decimal" placeholder="٠"></label>
+      <label>ديون عليك حالّة الآن<input id="zDebt" inputmode="decimal" placeholder="٠"></label>
+      <label class="chk"><input type="checkbox" id="zWornOn"> احسب الذهب الملبوس للزينة أيضًا (قول الحنفية)</label>
+      <label id="zWornBox" hidden>ذهب ملبوس (بالجرام) وعياره<span class="pair"><input id="zWorn" inputmode="decimal" placeholder="٠"><select id="zWornK"><option value="24">٢٤</option><option value="21" selected>٢١</option><option value="18">١٨</option></select></span></label>
+    </div>
+    <div class="zres" id="zres" aria-live="polite"></div>
+    <p class="note">تجب الزكاة إذا بلغ المال النصاب — قيمة ٨٥ جرامًا من الذهب عيار ٢٤ — ومرّ عليه عام هجري كامل. والذهب الملبوس للزينة لا زكاة فيه عند جمهور العلماء، وتجب فيه عند الحنفية وبه تفتي دار الإفتاء المصرية. هذا حساب تقريبي للتعليم؛ لحالتك الخاصة راجع جهة الإفتاء.</p>
+  </div>
+</section>
+
+<!-- الفتاوى -->
+<section class="block" id="fatwa">
+  <div class="wrap">
+    <div class="head"><div><h2>فتاوى مختصرة</h2><p class="sub">أسئلة متكررة بإجابات موجزة على قول جمهور العلماء</p></div></div>
+    <div class="fbar"><input type="search" id="fatwaFilter" placeholder="ابحث في الأسئلة، مثل: صيام، ميقات، زكاة" aria-label="ابحث في الفتاوى"></div>
+    <div class="tabs" id="fatwaCats" role="group" aria-label="تصنيف الفتاوى"></div>
+    <p class="fcount" id="fatwaCount"></p>
+    <div id="fatwas"></div>
+    <p class="note">هذه إجابات تعليمية مختصرة وليست فتوى في حالة بعينها. لحالتك الخاصة راجع جهات الإفتاء الرسمية:</p>
+    <div class="sources">
+      <a href="https://www.dar-alifta.org/ar" target="_blank" rel="noopener">دار الإفتاء المصرية</a>
+      <a href="https://www.alifta.gov.sa" target="_blank" rel="noopener">الرئاسة العامة للإفتاء — السعودية</a>
+      <a href="https://www.islamweb.net/ar/fatwa/" target="_blank" rel="noopener">مركز الفتوى — إسلام ويب</a>
+    </div>
+  </div>
+</section>
+
+<!-- الأحاديث -->
+<section class="block" id="hadith">
+  <div class="wrap">
+    <div class="head"><div><h2>الأحاديث النبوية</h2><p class="sub">أحاديث صحيحة من الكتب المعتمدة، يتغير حديث اليوم يوميًا</p></div></div>
+    <div class="hday"><div class="muted" style="font-size:.85rem">حديث اليوم</div><blockquote id="hdText"></blockquote><cite id="hdSrc"></cite><button class="share" id="hdShare">مشاركة كصورة</button></div>
+    <div class="hlist" id="hlist"></div>
+    <p class="note">جُمعت هذه الأحاديث من مصادر صحيحة، ونرجو ممن يجد خطأً في النقل أو النسبة أن ينبهنا مشكورًا.</p>
+  </div>
+</section>
+
+<!-- الأسماء الحسنى -->
+<section class="block" id="asma">
+  <div class="wrap">
+    <div class="head"><div><h2>أسماء الله الحسنى</h2><p class="sub">«إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة» — متفق عليه</p></div></div>
+    <div class="fbar"><input type="search" id="asmaFilter" placeholder="ابحث عن اسم أو معنى" aria-label="ابحث في الأسماء الحسنى"></div>
+    <div class="asma" id="asmaList"></div>
+    <p class="note">سرد الأسماء بهذا الترتيب ورد في رواية الترمذي، وفي ثبوت هذا السرد خلاف بين المحدثين، والمعاني مختصرة من كلام أهل العلم.</p>
+  </div>
+</section>
+
+
+<!-- الأطفال -->
+<section class="block" id="kids">
+  <div class="wrap">
+    <div class="head"><div><h2>ركن الأطفال</h2><p class="sub">حفظ قصار السور بالتكرار، وتعلّم الوضوء والصلاة خطوة خطوة، ومسابقة صغيرة</p></div></div>
+    <h3>احفظ قصار السور</h3>
+    <p class="small" style="margin-top:0">اختر سورة، فتُتلى كل آية ثلاث مرات والسورة كلها ثلاث مرات.</p>
+    <div class="kgrid" id="kSurahs"></div>
+    <div class="qgrid">
+      <div class="box kbox"><h3>تعلّم الوضوء</h3><div id="kWudu"></div></div>
+      <div class="box kbox"><h3>تعلّم الصلاة</h3><div id="kSalah"></div></div>
+    </div>
+    <div class="box kbox" style="margin-top:1rem"><h3>مسابقة صغيرة</h3><div id="kQuiz"></div></div>
+  </div>
+</section>
+
+<!-- السبحة والقبلة -->
+<section class="block" id="tasbih">
+  <div class="wrap">
+    <div class="head"><div><h2>السبحة واتجاه القبلة</h2></div></div>
+    <div class="tq">
+      <div class="panel">
+        <select id="tSel" aria-label="اختر الذكر"></select>
+        <div class="tword" id="tWord" style="margin-top:1rem"></div>
+        <div class="bead" id="bead" role="button" tabindex="0" aria-label="اضغط للتسبيح">0</div>
+        <div class="prog" id="tProg"></div>
+        <div style="display:flex;gap:.5rem;justify-content:center;margin-top:1rem">
+          <select id="tTarget" aria-label="الهدف"><option value="33">٣٣</option><option value="100">١٠٠</option><option value="0">بلا حد</option></select>
+          <button class="btn" id="tReset">تصفير</button>
+        </div>
+        <p class="muted" style="font-size:.85rem;margin-bottom:0">المجموع اليوم: <b id="tTotal">0</b></p>
+      </div>
+      <div class="panel">
+        <h3>اتجاه القبلة</h3>
+        <p class="muted" style="margin:0">يحسب الاتجاه من موقعك نحو الكعبة المشرفة</p>
+        <div class="compass"><div class="dial" id="dial"><span>شمال</span><div class="kaaba" id="needle"></div></div></div>
+        <div class="angle" id="qAngle">—</div>
+        <p class="muted" id="qHint" style="font-size:.85rem">اضغط «حدد موقعي» لحساب الاتجاه</p>
+        <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+          <button class="btn primary" id="qLoc">حدد موقعي</button>
+          <button class="btn" id="qCompass">فعّل البوصلة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- البيانات -->
+<section class="block" id="mydata">
+  <div class="wrap">
+    <div class="head"><div><h2>بياناتك</h2><p class="sub">متابعتك وعلاماتك وختمتك وإعداداتك محفوظة على هذا الجهاز فقط</p></div></div>
+    <div class="box">
+      <p style="margin-top:0">احفظ نسخة احتياطية في ملف، واسترجعها على نفس الجهاز أو على جهاز آخر.</p>
+      <div class="hactions">
+        <button class="btn primary" id="bkExport">تنزيل نسخة احتياطية</button>
+        <label class="btn">استرجاع من ملف<input type="file" accept="application/json,.json" id="bkImport" hidden></label>
+        <button class="btn" id="bkReset">مسح كل بياناتي</button>
+      </div>
+      <p class="small" id="bkHint">لا تشمل النسخة التلاوات المحفوظة بدون نت ولا ملف الأذان؛ احفظها مرة أخرى على الجهاز الجديد.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="ded">اللهم اغفر لجدي وجدتي وارحمهما، واجعل هذا العمل في ميزان حسناتهما</p>
+    <p>نص القرآن من AlQuran Cloud، والتلاوات من MP3Quran، ومواقيت الصلاة من AlAdhan.</p>
+    <p id="iosHint" hidden>على الآيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ليعمل كتطبيق.</p>
+    <p style="font-size:.8rem">الإصدار ٦ — تحديث ١٧ أكتوبر ٢٠٢٦</p>
+    <p>© <span id="yr"></span> زاد المسلم — <a href="https://wa.me/qr/6LXHRPBGEJSFD1" target="_blank" rel="noopener">تواصل مع المطوّر</a></p>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" aria-label="العودة إلى أعلى الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg></button>
+<div class="overlay" id="skinOv" role="dialog" aria-modal="true" aria-label="التصميم والمظهر">
+  <div class="sbox skinbox">
+    <div class="shead"><b class="sk-title">اختر تصميمك</b><button class="btn primary" id="skinClose">تم</button></div>
+    <div class="sres">
+      <div class="grp">التصميم</div>
+      <div class="skins" id="skinList"></div>
+      <div class="grp">الإضاءة</div>
+      <div class="seg" id="lmSeg"><button data-lm="auto">تلقائي حسب الجهاز</button><button data-lm="light">فاتح</button><button data-lm="dark">داكن</button></div>
+      <div class="grp">خط العناوين</div>
+      <div class="seg" id="hfSeg"><button data-hf="amiri" style="font-family:Amiri,serif;font-size:1.1rem">أميري</button><button data-hf="ruqaa" style="font-family:'Aref Ruqaa',serif;font-size:1.1rem">رقعة</button><button data-hf="kufi" style="font-family:'Reem Kufi',sans-serif;font-size:1.05rem">كوفي</button></div>
+      <div class="grp">حجم الخط</div>
+      <div class="seg" id="fsSeg"><button data-fs="sm">صغير</button><button data-fs="md">عادي</button><button data-fs="lg">كبير</button><button data-fs="xl">أكبر</button></div>
+      <p class="tip">يُحفظ اختيارك على هذا الجهاز.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="mini" id="mini" hidden>
+  <div class="wrap">
+    <button class="mbtn main" id="mPlay" aria-label="تشغيل أو إيقاف مؤقت"></button>
+    <div class="minfo"><b id="mTitle"></b><span id="mSub"></span></div>
+    <button class="mbtn" id="mNext" aria-label="التالي"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 6v12h-2V6zM4 6l10 6-10 6z" transform="matrix(-1 0 0 1 22 0)"/></svg></button>
+    <button class="mbtn" id="mClose" aria-label="إيقاف وإغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-label="خيارات الآية">
+  <div class="wrap">
+    <b id="shTitle"></b>
+    <div class="prev" id="shPrev"></div>
+    <div class="acts">
+      <button class="btn primary" id="shPlay">تشغيل من هنا</button>
+      <button class="btn" id="shMark">احفظ مكاني هنا</button>
+      <button class="btn" id="shShare">مشاركة كصورة</button>
+      <button class="btn" id="shCopy">نسخ النص</button>
+      <button class="btn" id="shLink">رابط الآية</button>
+      <button class="btn" id="shClose">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="searchOv" role="dialog" aria-modal="true" aria-label="البحث في الموقع">
+  <div class="sbox">
+    <div class="shead">
+      <input type="search" id="gq" placeholder="ابحث في كل الموقع: طواف، ميقات، زكاة، الكهف…" aria-label="ابحث في الموقع" autocomplete="off">
+      <button class="btn" id="gClose">إغلاق</button>
+    </div>
+    <div class="chips" id="gChips"></div>
+    <div class="sres" id="gRes"></div>
+  </div>
+</div>
+
+<script src="app.js?v=6"></script>
+</body>
+</html>
