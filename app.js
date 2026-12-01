@@ -98,12 +98,24 @@ $('#aresults').addEventListener('click', e => {
 });
 
 /* القراء */
-const FEATURED = ['العفاسي','عبد الباسط','الحصري','المنشاوي','السديس','الشريم','المعيقلي','الدوسري','القطامي','العجمي','محمد أيوب','الطبلاوي','البنا','الأخضر','فارس عباد','سعد الغامدي','الشاطري','إدريس أبكر','هزاع البلوشي','علي جابر','الحذيفي','عبدالله بصفر','الجهني','بندر بليلة','سيد سعيد'];
+const FEATURED = ['العفاسي','عبد الباسط','الحصري','المنشاوي','السديس','الشريم','المعيقلي','الدوسري','القطامي','العجمي','محمد أيوب','الطبلاوي','البنا','الأخضر','فارس عباد','سعد الغامدي','الشاطري','إدريس أبكر','هزاع البلوشي','علي جابر','الحذيفي','عبدالله بصفر','الجهني','بندر بليلة'];
 const FALLBACK = [['مشاري العفاسي','https://server8.mp3quran.net/afs/'],['عبد الباسط عبد الصمد','https://server7.mp3quran.net/basit/'],['محمود خليل الحصري','https://server13.mp3quran.net/husr/'],['محمد صديق المنشاوي','https://server10.mp3quran.net/minsh/'],['عبد الرحمن السديس','https://server11.mp3quran.net/sds/'],['سعود الشريم','https://server7.mp3quran.net/shur/'],['ماهر المعيقلي','https://server12.mp3quran.net/maher/'],['ياسر الدوسري','https://server11.mp3quran.net/yasser/'],['ناصر القطامي','https://server6.mp3quran.net/qtm/'],['أحمد العجمي','https://server10.mp3quran.net/ajm/'],['محمد أيوب','https://server8.mp3quran.net/ayyub/'],['إبراهيم الأخضر','https://server6.mp3quran.net/akdr/']];
 let RECITERS = [];
 const pad3 = n => String(n).padStart(3,'0');
 // قراء غير موجودين في mp3quran — تسجيلاتهم من أرشيف الإنترنت
-const EXTRA_RECITERS = [{name:'سيد سعيد', label:'سيد سعيد (٣٨ سورة)', extra:true, server:'https://archive.org/download/019_20221105/', surahs:[1,2,3,4,5,6,12,14,17,18,19,20,23,25,30,32,33,35,36,39,49,50,55,59,66,69,73,85,86,87,89,90,91,92,93,97,99,108]}];
+const ALL114 = Array.from({length:114}, (_, i) => i + 1);
+const EXTRA_RECITERS = [
+  {name:'الشحات محمد أنور', label:'الشحات محمد أنور', extra:true, server:'https://archive.org/download/alshahhat_-____--mohammad---anwar---32kb---mp3----quran/', surahs:ALL114},
+  {name:'حجاج الهنداوي', label:'حجاج الهنداوي', extra:true, server:'https://archive.org/download/Hajjajal-Hindawi/', surahs:ALL114},
+  {name:'محمد عبد الوهاب الطنطاوي', label:'محمد عبد الوهاب الطنطاوي', extra:true, server:'https://archive.org/download/Mohamed-Altantawy/', surahs:ALL114},
+  {name:'بندر بليلة', label:'بندر بليلة', extra:true, server:'https://archive.org/download/alfirdwsiy14378000000000000000000000000078078070707000002_201707/', surahs:ALL114},
+  {name:'ممدوح عامر', label:'ممدوح عامر (٦١ سورة)', extra:true, server:'https://archive.org/download/007_20221130_202211/', surahs:[7,12,13,14,15,16,17,18,19,20,21,22,23,24,25,27,33,36,40,50,53,55,56,60,61,62,66,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]},
+  {name:'سيد سعيد', label:'سيد سعيد (٣٨ سورة)', extra:true, server:'https://archive.org/download/019_20221105/', surahs:[1,2,3,4,5,6,12,14,17,18,19,20,23,25,30,32,33,35,36,39,49,50,55,59,66,69,73,85,86,87,89,90,91,92,93,97,99,108]},
+  {name:'السيد متولي عبد العال', label:'السيد متولي عبد العال (٣٦ سورة)', extra:true, server:'https://archive.org/download/Sayyid-Mutauli/', surahs:[1,2,3,4,5,8,12,16,17,19,20,22,27,29,33,35,36,39,50,51,53,54,55,59,66,67,75,76,82,86,90,94,106,110,113,114]},
+  {name:'كامل يوسف البهتيمي', label:'كامل يوسف البهتيمي (٢٦ سورة)', extra:true, server:'https://archive.org/download/kamel-yousef-al-bahtimi/', surahs:[2,3,6,7,9,13,14,16,17,18,19,21,22,26,28,42,48,57,59,61,68,70,78,86,90,91]},
+  {name:'عبد العزيز علي فرج', label:'عبد العزيز علي فرج (٢٢ سورة)', extra:true, server:'https://archive.org/download/abdulaziz-ali-faraj/', surahs:[2,15,17,18,19,22,23,25,39,53,54,57,72,73,75,82,90,93,94,100,101,103]},
+  {name:'محمد الليثي', label:'محمد الليثي (٥ سورة)', extra:true, server:'https://archive.org/download/4577524572457425724574572gmail_125/', surahs:[75,81,86,87,93]}
+];
 async function loadReciters(){
   try{
     const j = await fetchJSON('https://mp3quran.net/api/v3/reciters?language=ar');
@@ -114,8 +126,9 @@ async function loadReciters(){
   }
   EXTRA_RECITERS.forEach(x => { if(!RECITERS.some(r => r.name === x.name)) RECITERS.push({...x, list:new Set(x.surahs), total:x.surahs.length}); });
   RECITERS.forEach((r,i) => r.i = i);
-  const feat = RECITERS.filter(r => FEATURED.some(f => r.name.includes(f)) && (r.total >= 114 || r.extra));
-  feat.sort((a,b) => FEATURED.findIndex(f => a.name.includes(f)) - FEATURED.findIndex(f => b.name.includes(f)));
+  const feat = RECITERS.filter(r => r.extra || FEATURED.some(f => r.name.includes(f)) && r.total >= 114);
+  const fi = r => { const i = FEATURED.findIndex(f => r.name.includes(f)); return i < 0 ? 999 : i; };
+  feat.sort((a,b) => fi(a) - fi(b));
   const rest = RECITERS.filter(r => !feat.includes(r)).sort((a,b) => a.label.localeCompare(b.label,'ar'));
   const opt = r => `<option value="${r.i}">${esc(r.label)}</option>`;
   $('#reciter').innerHTML = `<optgroup label="مشاهير القراء">${feat.map(opt).join('')}</optgroup>` + (rest.length ? `<optgroup label="كل القراء (${ar(RECITERS.length)})">${rest.map(opt).join('')}</optgroup>` : '');
