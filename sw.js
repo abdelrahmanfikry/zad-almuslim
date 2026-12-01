@@ -1,6 +1,6 @@
 // زاد المسلم — يجعل الموقع يعمل بدون إنترنت
-const V = 'zad-shell-v7';
-const SHELL = ['./', './index.html', './style.css?v=7', './app.js?v=7', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'zad-shell-v7.1';
+const SHELL = ['./', './index.html', './style.css?v=7', './app.js?v=7.1', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const SCOPE = new URL(self.registration.scope).pathname;
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -98,10 +98,12 @@ $('#aresults').addEventListener('click', e => {
 });
 
 /* القراء */
-const FEATURED = ['العفاسي','عبد الباسط','الحصري','المنشاوي','السديس','الشريم','المعيقلي','الدوسري','القطامي','العجمي','محمد أيوب','الطبلاوي','البنا','الأخضر','فارس عباد','سعد الغامدي','الشاطري','إدريس أبكر','هزاع البلوشي','علي جابر','الحذيفي','عبدالله بصفر','الجهني','بندر بليلة'];
+const FEATURED = ['العفاسي','عبد الباسط','الحصري','المنشاوي','السديس','الشريم','المعيقلي','الدوسري','القطامي','العجمي','محمد أيوب','الطبلاوي','البنا','الأخضر','فارس عباد','سعد الغامدي','الشاطري','إدريس أبكر','هزاع البلوشي','علي جابر','الحذيفي','عبدالله بصفر','الجهني','بندر بليلة','سيد سعيد'];
 const FALLBACK = [['مشاري العفاسي','https://server8.mp3quran.net/afs/'],['عبد الباسط عبد الصمد','https://server7.mp3quran.net/basit/'],['محمود خليل الحصري','https://server13.mp3quran.net/husr/'],['محمد صديق المنشاوي','https://server10.mp3quran.net/minsh/'],['عبد الرحمن السديس','https://server11.mp3quran.net/sds/'],['سعود الشريم','https://server7.mp3quran.net/shur/'],['ماهر المعيقلي','https://server12.mp3quran.net/maher/'],['ياسر الدوسري','https://server11.mp3quran.net/yasser/'],['ناصر القطامي','https://server6.mp3quran.net/qtm/'],['أحمد العجمي','https://server10.mp3quran.net/ajm/'],['محمد أيوب','https://server8.mp3quran.net/ayyub/'],['إبراهيم الأخضر','https://server6.mp3quran.net/akdr/']];
 let RECITERS = [];
 const pad3 = n => String(n).padStart(3,'0');
+// قراء غير موجودين في mp3quran — تسجيلاتهم من أرشيف الإنترنت
+const EXTRA_RECITERS = [{name:'سيد سعيد', label:'سيد سعيد (٣٨ سورة)', extra:true, server:'https://archive.org/download/019_20221105/', surahs:[1,2,3,4,5,6,12,14,17,18,19,20,23,25,30,32,33,35,36,39,49,50,55,59,66,69,73,85,86,87,89,90,91,92,93,97,99,108]}];
 async function loadReciters(){
   try{
     const j = await fetchJSON('https://mp3quran.net/api/v3/reciters?language=ar');
@@ -110,8 +112,9 @@ async function loadReciters(){
   }catch(e){
     RECITERS = FALLBACK.map(([n,s]) => ({name:n, label:n, server:s, list:null, total:114}));
   }
+  EXTRA_RECITERS.forEach(x => { if(!RECITERS.some(r => r.name === x.name)) RECITERS.push({...x, list:new Set(x.surahs), total:x.surahs.length}); });
   RECITERS.forEach((r,i) => r.i = i);
-  const feat = RECITERS.filter(r => FEATURED.some(f => r.name.includes(f)) && r.total >= 114);
+  const feat = RECITERS.filter(r => FEATURED.some(f => r.name.includes(f)) && (r.total >= 114 || r.extra));
   feat.sort((a,b) => FEATURED.findIndex(f => a.name.includes(f)) - FEATURED.findIndex(f => b.name.includes(f)));
   const rest = RECITERS.filter(r => !feat.includes(r)).sort((a,b) => a.label.localeCompare(b.label,'ar'));
   const opt = r => `<option value="${r.i}">${esc(r.label)}</option>`;
