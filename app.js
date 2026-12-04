@@ -1,4 +1,4 @@
-/* زاد المسلم — الإصدار ٧ */
+/* زاد المسلم — الإصدار ٨ */
 const $ = s => document.querySelector(s);
 const ar = n => Number(n).toLocaleString('ar-EG');
 const daysAr = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n >= 3 && n <= 10) ? `${ar(n)} أيام` : `${ar(n)} يومًا`;
@@ -1861,3 +1861,74 @@ document.querySelectorAll('#rm-fiqh li, #rm-last10 li').forEach(el => {
 });
 $('#gChips').innerHTML = [['all','الكل'], ...Object.entries(GROUPS)].map(([k, v]) => `<button aria-pressed="${k === gFilter}" data-g="${k}">${v}</button>`).join('');
 if(RM_PREVIEW && location.hash === '#ramadan') setTimeout(() => $('#ramadan').scrollIntoView({block:'start'}), 300);
+
+/* ---------- الإصدار ٨: شاشات منفصلة + قائمة همبرجر + شريط سفلي ---------- */
+(() => {
+  const SECS = [...document.querySelectorAll('main > section[data-scr]')];
+  const NAMES = {quran:'القرآن الكريم', radio:'الإذاعات', prayer:'المواقيت', tasbih:'القبلة والسبحة', adhkar:'الأذكار', hadith:'الأحاديث', asma:'الأسماء الحسنى', fatwa:'الفتاوى', zakat:'حاسبة الزكاة', tracker:'متابعتي', mydata:'النسخة الاحتياطية'};
+  const groupOf = id => { const s = document.getElementById(id); return s && s.dataset.scr; };
+  const firstOf = g => SECS.find(s => s.dataset.scr === g);
+  // شريط تنقّل داخل الشاشات المدموجة
+  [...new Set(SECS.map(s => s.dataset.scr))].forEach(g => {
+    const list = SECS.filter(s => s.dataset.scr === g);
+    if(list.length < 2) return;
+    const bar = document.createElement('nav'); bar.className = 'subnav'; bar.setAttribute('aria-label', 'أجزاء هذا القسم');
+    bar.innerHTML = list.map(s => `<a href="#${s.id}">${NAMES[s.id] || s.id}</a>`).join('');
+    list[0].querySelector('.wrap').prepend(bar);
+  });
+  let SCREEN = '';
+  const drawer = $('#drawer'), burger = $('#burger');
+  function mark(){ document.querySelectorAll('[data-go]').forEach(a => a.classList.toggle('on', a.dataset.go === SCREEN)); }
+  function showScreen(g){
+    if(!g || g === SCREEN) return false;
+    SCREEN = g; document.body.dataset.screen = g; mark(); closeDrawer();
+    window.dispatchEvent(new Event('scroll'));
+    return true;
+  }
+  const _siv = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function(o){
+    const s = this.closest && this.closest('main > section[data-scr]');
+    if(s && s.dataset.scr !== SCREEN) showScreen(s.dataset.scr);
+    return _siv.call(this, o);
+  };
+  function go(id){
+    const g = groupOf(id); if(!g) return false;
+    showScreen(g);
+    const sec = document.getElementById(id);
+    if(sec === firstOf(g)) scrollTo({top:0, behavior:'auto'});
+    else _siv.call(sec, {block:'start'});
+    return true;
+  }
+  function fromHash(){
+    const h = decodeURIComponent(location.hash).slice(1);
+    if(!h) return showScreen('home') || scrollTo(0, 0);
+    if(/^(\d{1,3}(:\d{1,3})?|p\d{1,3})$/.test(h)) return showScreen('quran');
+    if(groupOf(h)) return go(h);
+    const el = document.getElementById(h);
+    if(el && el.closest('main > section[data-scr]')) showScreen(el.closest('main > section').dataset.scr);
+  }
+  addEventListener('hashchange', fromHash);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if(!a || e.defaultPrevented) return;
+    const id = a.getAttribute('href').slice(1);
+    if(!groupOf(id)) return;
+    e.preventDefault(); closeDrawer();
+    if(location.hash === '#' + id) go(id); else location.hash = id;
+  });
+  // القائمة الجانبية
+  function openDrawer(){ drawer.hidden = false; requestAnimationFrame(() => drawer.classList.add('open')); burger.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; setTimeout(() => { const f = drawer.querySelector('a.on') || drawer.querySelector('a'); f && f.focus({preventScroll:true}); }, 60); }
+  function closeDrawer(){ if(drawer.hidden) return; drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; setTimeout(() => { if(!drawer.classList.contains('open')) drawer.hidden = true; }, 260); }
+  burger.onclick = () => drawer.hidden ? openDrawer() : closeDrawer();
+  $('#bMenu').onclick = openDrawer;
+  drawer.addEventListener('click', e => { if(e.target.closest('[data-close]')) closeDrawer(); });
+  addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
+  $('#dSearch').onclick = () => { closeDrawer(); $('#openSearch').click(); };
+  $('#dTheme').onclick = () => { closeDrawer(); $('#themeBtn').click(); };
+  // خيارات القارئ
+  const rd = $('#reader'), ob = $('#optBtn');
+  const setOpts = on => { rd.classList.toggle('opts', on); ob.setAttribute('aria-expanded', on); ob.textContent = on ? 'إخفاء الخيارات' : 'خيارات القراءة والاستماع'; store.set('zad-opts', on); };
+  setOpts(!!store.get('zad-opts', false));
+  ob.onclick = () => setOpts(!rd.classList.contains('opts'));
+  $('#hifzBtn') && $('#hifzBtn').addEventListener('click', () => setOpts(true));
+  fromHash();
+})();
