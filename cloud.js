@@ -341,7 +341,7 @@ function renderFeed(){
   const L = FEED[CUR] || [], box = el('lgFeed');
   box.innerHTML = L.filter(m => m.to === 'all' || m.to === USER.uid || m.from === USER.uid).map(m => {
     const toName = m.to !== 'all' ? ((MEMBERS.find(x => x.id === m.to) || {}).name || '') : '';
-    const txt = (MSG[m.kind] || (() => ''))(m.from === USER.uid ? 'أنت' : m.fromName, m.t || '') + (toName && m.from === USER.uid ? ` ← ${toName}` : '');
+    const txt = (MSG[m.kind] || (() => ''))(m.from === USER.uid ? ME.name + ' (أنت)' : m.fromName, m.t || '') + (toName && m.from === USER.uid ? ` ← ${toName}` : '');
     const tm = m.at && m.at.toDate ? m.at.toDate().toLocaleString('ar-EG', {weekday:'short', hour:'numeric', minute:'2-digit'}) : '';
     return `<li><span>${esc(txt)}</span><small>${esc(tm)}</small></li>`;
   }).join('') || '<li class="muted small">لا أخبار بعد.</li>';
