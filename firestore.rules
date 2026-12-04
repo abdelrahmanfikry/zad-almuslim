@@ -1,0 +1,58 @@
+rules_version = '2';
+// زاد المسلم — قواعد الأمان
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me(uid) { return signed() && request.auth.uid == uid; }
+    function circle(c) { return get(/databases/$(database)/documents/circles/$(c)).data; }
+    function member(c) { return signed() && exists(/databases/$(database)/documents/circles/$(c)/members/$(request.auth.uid)); }
+    function nameOk(n) { return n is string && n.size() > 0 && n.size() <= 40; }
+
+    // بيانات كل مستخدم: هو وحده يقرأها ويكتبها
+    match /users/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid);
+    }
+
+    match /circles/{c} {
+      // قراءة رابطة واحدة بالكود (للانضمام) — لا يمكن سرد كل الروابط
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed() && c.matches('^[A-Z2-9]{6}$')
+                    && request.resource.data.owner == request.auth.uid && nameOk(request.resource.data.name);
+      allow update: if signed() && resource.data.owner == request.auth.uid
+                    && request.resource.data.owner == resource.data.owner && nameOk(request.resource.data.name);
+      allow delete: if signed() && resource.data.owner == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if member(c);
+        allow create, update: if me(uid) && exists(/databases/$(database)/documents/circles/$(c))
+                              && nameOk(request.resource.data.name);
+        allow delete: if me(uid) || (signed() && circle(c).owner == request.auth.uid);
+      }
+
+      match /challenges/{ch} {
+        allow read: if member(c);
+        allow create: if member(c) && request.resource.data.by == request.auth.uid
+                      && request.resource.data.title is string && request.resource.data.title.size() <= 60
+                      && request.resource.data.target is int && request.resource.data.target > 0 && request.resource.data.target <= 100000
+                      && request.resource.data.kind in ['each', 'group'];
+        allow delete: if member(c) && (resource.data.by == request.auth.uid || circle(c).owner == request.auth.uid);
+
+        match /progress/{uid} {
+          allow read: if member(c);
+          allow write: if member(c) && me(uid) && request.resource.data.n is int
+                       && request.resource.data.n >= 0 && request.resource.data.n <= 1000000;
+        }
+      }
+
+      match /feed/{f} {
+        allow read: if member(c);
+        allow create: if member(c) && request.resource.data.from == request.auth.uid
+                      && request.resource.data.kind in ['cheer', 'remind', 'done', 'join', 'ch', 'chdone', 'cheerall']
+                      && request.resource.data.to is string && request.resource.data.t is string
+                      && request.resource.data.t.size() <= 60 && nameOk(request.resource.data.fromName);
+      }
+    }
+  }
+}

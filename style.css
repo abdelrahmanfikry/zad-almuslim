@@ -601,3 +601,42 @@ html{scroll-padding-top:4.5rem}
 .nrow .nmain{display:flex!important;font-size:1rem!important;color:var(--ink)!important;font-weight:500;gap:.5rem;align-items:center}
 .pchk label{display:inline-flex!important;align-items:center;gap:.3rem;flex:0 0 auto!important;border:1px solid var(--line);border-radius:999px;padding:.15rem .7rem;font-size:.85rem;color:var(--ink)!important}
 .nrow.ics{border-top:1px dashed var(--line);padding-top:.7rem}
+
+/* ===== الإصدار ٩: الرابطة ===== */
+#league .box{margin-bottom:1rem}
+.lgme{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.lgme img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.lgme b{font-size:1.1rem}
+.lgnm{display:grid;gap:.2rem;font-size:.85rem;color:var(--muted);flex:1 1 260px}
+#league .pair{display:flex;gap:.4rem}
+#league .pair input,#league .pair select{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem;background:var(--card)}
+#league label{display:grid;gap:.2rem;font-size:.85rem;color:var(--muted)}
+#league label input:not([type]),#league label > input{border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem;background:var(--card)}
+#league select{border:1px solid var(--line);border-radius:8px;padding:.45rem .5rem;background:var(--card)}
+.lgtabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.lgtabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.35rem 1rem;cursor:pointer}
+.lgtabs button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.lgnew{gap:1rem}
+.lghead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+.lghead h3{margin:0}
+.lgrank{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.4rem}
+.lgrank li{display:flex;align-items:center;gap:.7rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.lgrank li.me{border-color:var(--gold);background:var(--gold-soft)}
+.lgrank .rk{width:1.8rem;text-align:center;font-weight:700;flex:none}
+.lgrank .nm{flex:1;min-width:0;display:grid}
+.lgrank .nm small{color:var(--muted);font-size:.78rem;line-height:1.5}
+.lgrank .pt{font-weight:700;color:var(--green);white-space:nowrap}
+.lgrank .pt small{font-weight:400;color:var(--muted)}
+.lgrank .ac{display:flex;gap:.25rem}
+.lgrank .ac button{border:1px solid var(--line);background:var(--card);border-radius:50%;width:2.2rem;height:2.2rem;cursor:pointer;font-size:1rem}
+.lgrank .ac button:disabled{opacity:.4}
+.lgch{border:1px solid var(--line);border-radius:12px;padding:.8rem;margin-top:.7rem}
+.lgch .lghead small{color:var(--muted)}
+.lgch .bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:.6rem 0}
+.lgch .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:999px}
+.lgwho{display:flex;flex-wrap:wrap;gap:.3rem .9rem;color:var(--muted);margin-top:.5rem}
+.lgchform{display:grid;gap:.7rem;margin-top:.8rem}
+.lgfeed{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;max-height:340px;overflow:auto}
+.lgfeed li{display:flex;justify-content:space-between;gap:.6rem;border-bottom:1px dashed var(--line);padding:.35rem 0;font-size:.92rem}
+.lgfeed small{color:var(--muted);white-space:nowrap;font-size:.75rem}
+@media (max-width:560px){.lgrank .ac button{width:2rem;height:2rem}.lgrank li{gap:.45rem;padding:.55rem}}

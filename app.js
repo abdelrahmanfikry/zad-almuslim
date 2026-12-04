@@ -1958,7 +1958,7 @@ if(RM_PREVIEW && location.hash === '#ramadan') setTimeout(() => $('#ramadan').sc
 /* ---------- الإصدار ٨: شاشات منفصلة + قائمة همبرجر + شريط سفلي ---------- */
 (() => {
   const SECS = [...document.querySelectorAll('main > section[data-scr]')];
-  const NAMES = {quran:'القرآن الكريم', radio:'الإذاعات', prayer:'المواقيت', tasbih:'القبلة والسبحة', adhkar:'الأذكار', hadith:'الأحاديث', asma:'الأسماء الحسنى', fatwa:'الفتاوى', zakat:'حاسبة الزكاة', tracker:'متابعتي', mydata:'النسخة الاحتياطية'};
+  const NAMES = {quran:'القرآن الكريم', radio:'الإذاعات', prayer:'المواقيت', tasbih:'القبلة والسبحة', adhkar:'الأذكار', hadith:'الأحاديث', asma:'الأسماء الحسنى', fatwa:'الفتاوى', zakat:'حاسبة الزكاة', tracker:'متابعتي', league:'الرابطة', mydata:'النسخة الاحتياطية'};
   const groupOf = id => { const s = document.getElementById(id); return s && s.dataset.scr; };
   const firstOf = g => SECS.find(s => s.dataset.scr === g);
   // شريط تنقّل داخل الشاشات المدموجة
