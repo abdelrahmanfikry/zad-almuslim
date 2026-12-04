@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=8.1">
 </head>
 <body>
 <header class="topbar">
@@ -175,13 +175,34 @@
       <button class="btn" id="myLoc">استخدم موقعي</button>
     </div>
     <div class="times" id="times"></div>
-    <div class="notify">
-      <label><input type="checkbox" id="notifyOn"> نبّهني قبل الأذان</label>
-      <select id="notifyLead" aria-label="وقت التنبيه"><option value="0">عند الأذان</option><option value="5">قبله بـ٥ دقائق</option><option value="10">قبله بـ١٠ دقائق</option><option value="15">قبله بـ١٥ دقيقة</option></select>
-      <select id="notifySound" aria-label="صوت التنبيه"><option value="beep">نغمة قصيرة</option><option value="user">أذان من جهازي</option><option value="site">ملف adhan.mp3 مع الموقع</option></select>
-      <label class="btn" id="adhanPick" hidden>اختر ملف الأذان<input type="file" accept="audio/*" id="adhanFile" hidden></label>
-      <button class="btn" id="notifyTest">جرّب التنبيه</button>
-      <button class="btn" id="adhanStop" hidden>إيقاف الأذان</button>
+    <div class="nbox">
+      <div class="nrow">
+        <label class="nmain"><input type="checkbox" id="notifyOn"> شغّل الأذان وأرسل إشعارًا عند كل صلاة</label>
+      </div>
+      <div class="nrow">
+        <label>صوت الأذان<select id="notifySound" aria-label="صوت الأذان">
+          <option value="afasy">مشاري العفاسي</option>
+          <option value="makkah">الحرم المكي</option>
+          <option value="qatami">ناصر القطامي</option>
+          <option value="imadi">أحمد العمادي</option>
+          <option value="hamathani">ماجد الحمذاني</option>
+          <option value="slimane">مختار حاج سليمان</option>
+          <option value="user">أذان من جهازي</option>
+          <option value="beep">نغمة قصيرة فقط</option>
+        </select></label>
+        <label>تذكير قبل الأذان<select id="notifyLead" aria-label="تذكير قبل الأذان"><option value="0">بدون</option><option value="5">قبله بـ٥ دقائق</option><option value="10">قبله بـ١٠ دقائق</option><option value="15">قبله بـ١٥ دقيقة</option><option value="30">قبله بنصف ساعة</option></select></label>
+      </div>
+      <div class="nrow pchk" id="pChk" role="group" aria-label="الصلوات التي يُشغَّل لها الأذان"></div>
+      <div class="nrow">
+        <label class="small"><input type="checkbox" id="duaAfter"> دعاء ما بعد الأذان</label>
+        <label class="btn" id="adhanPick" hidden>اختر ملف الأذان<input type="file" accept="audio/*" id="adhanFile" hidden></label>
+        <button class="btn primary" id="notifyTest">اسمع الأذان</button>
+        <button class="btn" id="adhanStop" hidden>إيقاف الأذان</button>
+      </div>
+      <div class="nrow ics">
+        <button class="btn" id="icsBtn">أضف مواقيت ٣٠ يومًا لتقويم موبايلك</button>
+        <span class="small">ينبّهك التقويم حتى لو كان الموقع مقفولًا</span>
+      </div>
     </div>
     <details class="psettings">
       <summary>إعدادات المواقيت: مدينتك، وطريقة الحساب، والعصر، والضبط اليدوي</summary>
@@ -194,7 +215,7 @@
       <div class="hgrid" id="tunes"></div>
       <button class="btn primary" id="pSave">حفظ وتحديث المواقيت</button>
     </details>
-    <p class="small" id="notifyHint">يعمل التنبيه والموقع مفتوح أو في الخلفية. بعض الهواتف توقفه إذا أُغلق المتصفح تمامًا، فثبّت الموقع كتطبيق لأفضل نتيجة.</p>
+    <p class="small" id="notifyHint">الأذان يعمل والموقع مفتوح أو في الخلفية. لو هتقفل المتصفح، أضف المواقيت لتقويم موبايلك فيصلك التنبيه في وقته.</p>
     <p class="muted" id="pMethod" style="font-size:.85rem;margin-top:.6rem"></p>
 
     <div class="two" style="margin-top:2rem">
@@ -1054,7 +1075,7 @@
     <p class="ded">اللهم اغفر لجدي وجدتي وارحمهما، واجعل هذا العمل في ميزان حسناتهما</p>
     <p>نص القرآن من AlQuran Cloud، والتلاوات من MP3Quran، ومواقيت الصلاة من AlAdhan.</p>
     <p id="iosHint" hidden>على الآيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ليعمل كتطبيق.</p>
-    <p style="font-size:.8rem">الإصدار ٨ — تحديث ٤ ديسمبر ٢٠٢٦</p>
+    <p style="font-size:.8rem">الإصدار ٨٫١ — تحديث ٤ ديسمبر ٢٠٢٦</p>
     <p>© <span id="yr"></span> زاد المسلم — <a href="https://wa.me/qr/6LXHRPBGEJSFD1" target="_blank" rel="noopener">تواصل مع المطوّر</a></p>
   </div>
 </footer>
@@ -1126,6 +1147,6 @@
   </div>
 </div>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=8.1"></script>
 </body>
 </html>

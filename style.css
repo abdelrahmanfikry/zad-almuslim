@@ -592,3 +592,12 @@ html{scroll-padding-top:4.5rem}
   .hero .wrap{padding-top:2rem}
 }
 @media print{.bbar,.drawer,.burger,.subnav,.optbtn{display:none!important}}
+
+/* الأذان والتنبيهات */
+.nbox{display:grid;gap:.7rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-top:1rem}
+.nrow{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.nrow > label:not(.btn):not(.small){display:grid;gap:.2rem;font-size:.85rem;color:var(--muted);flex:1 1 180px}
+.nrow > label select{width:100%}
+.nrow .nmain{display:flex!important;font-size:1rem!important;color:var(--ink)!important;font-weight:500;gap:.5rem;align-items:center}
+.pchk label{display:inline-flex!important;align-items:center;gap:.3rem;flex:0 0 auto!important;border:1px solid var(--line);border-radius:999px;padding:.15rem .7rem;font-size:.85rem;color:var(--ink)!important}
+.nrow.ics{border-top:1px dashed var(--line);padding-top:.7rem}

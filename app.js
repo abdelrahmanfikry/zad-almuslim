@@ -312,7 +312,7 @@ async function loadTimes(url, label){
   $('#times').innerHTML = '<div style="grid-column:1/-1" class="muted">جارٍ التحميل…</div>';
   try{
     const j = await fetchJSON(url);
-    TIMINGS = j.data.timings; TZ = j.data.meta.timezone; PLACE = label;
+    TIMINGS = j.data.timings; TZ = j.data.meta.timezone; PLACE = label; TIMES_URL = url;
     $('#pDate').textContent = `${label} — ${arD(j.data.date.hijri.day)} ${j.data.date.hijri.month.ar} ${arD(j.data.date.hijri.year)} هـ`;
     $('#pMethod').textContent = 'طريقة الحساب: ' + (j.data.meta.method && j.data.meta.method.name || '');
     renderTimes(); tick();
@@ -1023,20 +1023,29 @@ function untilHijri(m, d){
   }catch(e){}
 })();
 
-/* ---------- التنبيه قبل الأذان ---------- */
-const NOTI = store.get('zad-noti', {on:false, lead:10});
+/* ---------- الأذان والتنبيهات (الإصدار ٨) ---------- */
+const NOTI = Object.assign({on:false, lead:0, p:['Fajr','Dhuhr','Asr','Maghrib','Isha'], dua:false}, store.get('zad-noti', {}));
+if(store.get('zad-noti-v8', false) !== true){ NOTI.lead = 0; store.set('zad-noti-v8', true); store.set('zad-noti', NOTI); }
 let notified = store.get('zad-notified', '');
+const saveNoti = () => store.set('zad-noti', NOTI);
 $('#notifyOn').checked = NOTI.on && 'Notification' in window && Notification.permission === 'granted';
 $('#notifyLead').value = NOTI.lead;
-$('#notifyLead').onchange = e => { NOTI.lead = +e.target.value; store.set('zad-noti', NOTI); };
+$('#notifyLead').onchange = e => { NOTI.lead = +e.target.value; saveNoti(); };
+$('#duaAfter').checked = !!NOTI.dua;
+$('#duaAfter').onchange = e => { NOTI.dua = e.target.checked; saveNoti(); };
+$('#pChk').innerHTML = [['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']].map(([k,n]) => `<label><input type="checkbox" value="${k}" ${NOTI.p.includes(k) ? 'checked' : ''}> ${n}</label>`).join('');
+$('#pChk').onchange = () => { NOTI.p = [...$('#pChk').querySelectorAll('input:checked')].map(i => i.value); saveNoti(); };
 $('#notifyOn').onchange = async e => {
   if(e.target.checked){
-    if(!('Notification' in window)){ $('#notifyHint').textContent = 'هذا المتصفح لا يدعم التنبيهات.'; e.target.checked = false; return; }
-    const perm = await Notification.requestPermission();
-    if(perm !== 'granted'){ $('#notifyHint').textContent = 'لم يُسمح بالتنبيهات. فعّلها من إعدادات المتصفح للموقع ثم حاول مرة أخرى.'; e.target.checked = false; return; }
-    $('#notifyHint').textContent = 'تم تفعيل التنبيه. اترك الموقع مفتوحًا أو في الخلفية.';
+    unlockAudio();
+    if('Notification' in window && Notification.permission !== 'granted'){
+      const perm = await Notification.requestPermission();
+      if(perm !== 'granted') $('#notifyHint').textContent = 'سيعمل صوت الأذان والموقع مفتوح، لكن الإشعارات غير مسموحة. فعّلها من إعدادات المتصفح للموقع لتظهر على الشاشة.';
+    }
+    if('Notification' in window && Notification.permission === 'granted') $('#notifyHint').textContent = 'تم التفعيل. اترك الموقع مفتوحًا أو في الخلفية، أو أضف المواقيت لتقويم موبايلك.';
+    cacheAdhan();
   }
-  NOTI.on = e.target.checked; store.set('zad-noti', NOTI);
+  NOTI.on = e.target.checked; saveNoti();
 };
 function beep(){
   try{
@@ -1044,29 +1053,33 @@ function beep(){
     [0, .35, .7].forEach((t, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = [660, 784, 988][i]; g.gain.setValueAtTime(.0001, A.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, A.currentTime + t + .05); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + t + .32); o.connect(g).connect(A.destination); o.start(A.currentTime + t); o.stop(A.currentTime + t + .35); });
   }catch(e){}
 }
-async function fireNotify(title, body){
-  (typeof playAlert === 'function' ? playAlert() : beep()); navigator.vibrate && navigator.vibrate([200,100,200]);
+// sound: 'beep' | 'adhan' | {fajr:true}
+async function fireNotify(title, body, sound){
+  if(sound && sound.adhan) playAlert(sound.fajr); else beep();
+  navigator.vibrate && navigator.vibrate([200,100,200]);
   if(!('Notification' in window) || Notification.permission !== 'granted') return;
   try{
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if(reg){ await reg.showNotification(title, {body, icon:'icon-192.png', badge:'icon-192.png', lang:'ar', dir:'rtl', tag:'zad-adhan'}); return; }
+    if(reg){ await reg.showNotification(title, {body, icon:'icon-192.png', badge:'icon-192.png', lang:'ar', dir:'rtl', tag:'zad-adhan', renotify:true, requireInteraction:!!(sound && sound.adhan)}); return; }
     new Notification(title, {body, icon:'icon-192.png', lang:'ar', dir:'rtl'});
   }catch(e){}
 }
+let prevNx = null;
 function notifyCheck(nx, diff){
+  const was = prevNx; prevNx = {k:nx.k, n:nx.n, diff};
   if(!NOTI.on) return;
-  const L = Math.max(NOTI.lead * 60, 2);
-  if(diff <= L && diff > L - 4){
-    const key = new Date().toDateString() + nx.k + NOTI.lead;
-    if(notified === key) return;
-    notified = key; store.set('zad-notified', key);
-    fireNotify(NOTI.lead ? `أذان ${nx.n} بعد ${ar(NOTI.lead)} دقائق` : `حان موعد أذان ${nx.n}`, (PLACE ? `حسب مواقيت ${PLACE}` : 'زاد المسلم') + (nx.k === 'Isha' && typeof tomorrowNote === 'function' ? tomorrowNote() : ''));
-  }
+  const day = new Date().toDateString(), where = PLACE ? `حسب مواقيت ${PLACE}` : 'زاد المسلم';
+  const once = key => { if(notified === key || store.get('zad-notified', '') === key) return false; notified = key; store.set('zad-notified', key); return true; };
+  const atAdhan = p => { if(NOTI.p.includes(p.k) && once(day + 'at' + p.k)) fireNotify(`حان الآن موعد أذان ${p.n}`, where + (p.k === 'Isha' && typeof tomorrowNote === 'function' ? tomorrowNote() : ''), {adhan:true, fajr:p.k === 'Fajr'}); };
+  if(diff <= 3) atAdhan(nx);
+  else if(was && was.k !== nx.k && was.diff <= 150) atAdhan(was);
+  else if(NOTI.lead && NOTI.p.includes(nx.k) && diff <= NOTI.lead * 60 && diff > NOTI.lead * 60 - 120 && once(day + 'pre' + nx.k + NOTI.lead))
+    fireNotify(`أذان ${nx.n} بعد ${ar(NOTI.lead)} دقيقة`, where);
 }
 $('#notifyTest').onclick = async () => {
+  unlockAudio();
   if('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-  fireNotify('تجربة التنبيه', 'هكذا سيصلك التنبيه قبل الأذان.');
-  if(!('Notification' in window) || Notification.permission !== 'granted') $('#notifyHint').textContent = 'سمعت الصوت؟ لإظهار إشعار على الشاشة اسمح بالتنبيهات للموقع.';
+  fireNotify('تجربة الأذان', 'هكذا سيصلك الإشعار عند كل صلاة.', {adhan:true});
 };
 
 /* ---------- حاسبة الزكاة ---------- */
@@ -1350,17 +1363,43 @@ if('mediaSession' in navigator){
   }catch(e){}
 }
 
-/* ---------- صوت التنبيه بالأذان ---------- */
-let SOUND = store.get('zad-sound', 'beep'), USER_ADHAN = null, ADHAN = null;
+/* ---------- صوت الأذان ---------- */
+const AR_DL = 'https://archive.org/download/';
+const ADHANS = {
+  afasy:{n:'مشاري العفاسي', u:'azan-alafasy/azan-hejaz-2013-other.mp3', f:'azan-alafasy/azan-hejaz-2013-al-fajr.mp3'},
+  makkah:{n:'الحرم المكي', u:'athan-makkah-1426h.rm/athan-makkah-1426h.rm.mp3', f:'MakkahFajrAdhan6913SheikhAliMullah/Makkah%20Fajr%20Adhan%206-9-13%20Sheikh%20Ali%20Mullah.mp3'},
+  qatami:{n:'ناصر القطامي', u:'adhan.notifications/Nasser_al_Qatami_Adhan.mp3'},
+  imadi:{n:'أحمد العمادي', u:'adhan.notifications/Ahmed_al_Imadi_Adhan.mp3'},
+  hamathani:{n:'ماجد الحمذاني', u:'adhan.notifications/Majed_al_Hamathani_Adhan.mp3'},
+  slimane:{n:'مختار حاج سليمان', u:'adhan.notifications/Mokhtar_Hadj_Slimane_Adhan.mp3'}
+};
+const DUA_URL = AR_DL + 'adhan.notifications/Dua_after_Adhan.mp3';
+let SOUND = store.get('zad-sound', 'afasy'), USER_ADHAN = null, ADHAN = null;
+if(SOUND === 'site' || !(SOUND in ADHANS || SOUND === 'user' || SOUND === 'beep')) SOUND = 'afasy';
 $('#notifySound').value = SOUND; $('#adhanPick').hidden = SOUND !== 'user';
+const adhanUrls = () => { const a = ADHANS[SOUND]; return a ? [AR_DL + a.u, AR_DL + (a.f || a.u)] : []; };
+// يحفظ الأذان المختار على الجهاز ليعمل فورًا وبدون نت
+async function cacheAdhan(){
+  if(!HAS_CACHE) return;
+  try{
+    const c = await caches.open('zad-adhan');
+    for(const u of [...adhanUrls(), ...(NOTI.dua ? [DUA_URL] : [])]){
+      if(await c.match(u)) continue;
+      const r = await fetch(u); if(r.ok) await c.put(u, new Response(await r.blob(), {headers:{'Content-Type':'audio/mpeg'}}));
+    }
+  }catch(e){}
+}
+async function cachedSrc(u){
+  if(!HAS_CACHE) return u;
+  try{ const m = await (await caches.open('zad-adhan')).match(u); if(m) return URL.createObjectURL(await m.blob()); }catch(e){}
+  return u;
+}
 $('#notifySound').onchange = async e => {
   SOUND = e.target.value; store.set('zad-sound', SOUND); $('#adhanPick').hidden = SOUND !== 'user';
-  if(SOUND === 'site'){
-    try{ const r = await fetch('adhan.mp3', {method:'HEAD'}); if(!r.ok) throw 0; toast('سيُستخدم ملف adhan.mp3'); }
-    catch(err){ $('#notifyHint').textContent = 'لم نجد ملف adhan.mp3 بجوار الموقع. ارفع ملف الأذان باسم adhan.mp3 في نفس الفولدر، أو اختر «أذان من جهازي».'; }
-  }
   if(SOUND === 'user' && !(await userAdhanSrc())) $('#notifyHint').textContent = 'اضغط «اختر ملف الأذان» واختر ملف صوت الأذان من جهازك.';
+  else if(ADHANS[SOUND]){ $('#notifyHint').textContent = `الأذان بصوت ${ADHANS[SOUND].n}. جارٍ حفظه على جهازك ليعمل فورًا…`; await cacheAdhan(); $('#notifyHint').textContent = `الأذان بصوت ${ADHANS[SOUND].n} — محفوظ على جهازك.`; }
 };
+$('#duaAfter').addEventListener('change', () => { if(NOTI.dua) cacheAdhan(); });
 $('#adhanFile').onchange = async e => {
   const f = e.target.files[0]; if(!f) return;
   USER_ADHAN = URL.createObjectURL(f);
@@ -1374,18 +1413,72 @@ async function userAdhanSrc(){
   try{ const m = await (await caches.open('zad-adhan')).match('./__user-adhan'); if(m){ USER_ADHAN = URL.createObjectURL(await m.blob()); return USER_ADHAN; } }catch(e){}
   return null;
 }
-async function playAlert(){
-  let src = null;
-  if(SOUND === 'site') src = 'adhan.mp3';
-  if(SOUND === 'user') src = await userAdhanSrc();
-  if(!src){ beep(); return; }
-  if(ADHAN){ ADHAN.pause(); }
-  ADHAN = new Audio(src);
-  ADHAN.onended = () => { $('#adhanStop').hidden = true; };
-  ADHAN.play().then(() => { $('#adhanStop').hidden = false; }).catch(() => beep());
+// المتصفح يمنع تشغيل الصوت تلقائيًا إلا بعد لمسة من المستخدم: نجهّز مشغلًا واحدًا عند أول لمسة
+let ADHAN_EL = null;
+function silentWav(){ const n = 800, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4, 36 + n, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true); for(let i=0;i<n;i++) v.setUint8(44+i,128);
+  return URL.createObjectURL(new Blob([b], {type:'audio/wav'})); }
+function unlockAudio(){
+  if(ADHAN_EL) return;
+  ADHAN_EL = new Audio(); ADHAN_EL.preload = 'auto';
+  ADHAN_EL.src = silentWav();
+  ADHAN_EL.play().then(() => ADHAN_EL.pause()).catch(() => {});
 }
-$('#adhanStop').onclick = () => { if(ADHAN) ADHAN.pause(); $('#adhanStop').hidden = true; };
+addEventListener('pointerdown', unlockAudio, {once:true, capture:true});
+addEventListener('keydown', unlockAudio, {once:true, capture:true});
+async function playAlert(fajr){
+  if(SOUND === 'beep'){ beep(); return; }
+  let src = null;
+  if(SOUND === 'user') src = await userAdhanSrc();
+  else if(ADHANS[SOUND]){ const [u, f] = adhanUrls(); src = await cachedSrc(fajr ? f : u); }
+  if(!src){ beep(); return; }
+  if(!ADHAN_EL){ ADHAN_EL = new Audio(); }
+  ADHAN = ADHAN_EL; ADHAN.pause(); ADHAN.src = src; ADHAN.dataset.dua = NOTI.dua ? '1' : '';
+  ADHAN.onended = async () => {
+    if(ADHAN.dataset.dua){ ADHAN.dataset.dua = ''; ADHAN.src = await cachedSrc(DUA_URL); ADHAN.play().catch(() => {}); return; }
+    $('#adhanStop').hidden = true;
+  };
+  $('#adhanStop').hidden = false;
+  ADHAN.play().catch(() => { $('#adhanStop').hidden = true; beep(); });
+}
+$('#adhanStop').onclick = () => { if(ADHAN){ ADHAN.dataset.dua = ''; ADHAN.pause(); } $('#adhanStop').hidden = true; };
 if(store.get('zad-adhan-name', '') && SOUND === 'user') $('#notifyHint').textContent = `الأذان المختار: ${store.get('zad-adhan-name','')}`;
+if(NOTI.on) setTimeout(cacheAdhan, 4000);
+
+/* ---------- إضافة المواقيت لتقويم الموبايل (ملف ics) ---------- */
+var TIMES_URL;
+$('#icsBtn').onclick = async () => {
+  if(!TIMES_URL){ toast('اختر مدينتك أولًا'); return; }
+  const btn = $('#icsBtn'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'جارٍ التجهيز…';
+  try{
+    const d = new Date(), months = [[d.getFullYear(), d.getMonth() + 1]];
+    const n2 = new Date(d.getFullYear(), d.getMonth() + 1, 1); months.push([n2.getFullYear(), n2.getMonth() + 1]);
+    const conv = (y, m) => TIMES_URL.replace('/v1/timingsByCity?', `/v1/calendarByCity/${y}/${m}?`).replace('/v1/timingsByAddress?', `/v1/calendarByAddress/${y}/${m}?`).replace('/v1/timings?', `/v1/calendar/${y}/${m}?`);
+    let days = [];
+    for(const [y, m] of months){ const j = await fetchJSON(conv(y, m)); days = days.concat(j.data); }
+    const today = new Date(); today.setHours(0,0,0,0);
+    days = days.filter(x => { const [dd, mm, yy] = x.date.gregorian.date.split('-').map(Number); return new Date(yy, mm - 1, dd) >= today; }).slice(0, 30);
+    const P = [['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']].filter(([k]) => NOTI.p.includes(k));
+    const pad = v => String(v).padStart(2, '0'), stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//zad-almuslim//ar','CALSCALE:GREGORIAN','X-WR-CALNAME:مواقيت الصلاة — زاد المسلم'];
+    days.forEach(x => {
+      const [dd, mm, yy] = x.date.gregorian.date.split('-');
+      P.forEach(([k, n]) => {
+        const [h, mi] = x.timings[k].slice(0, 5).split(':');
+        L.push('BEGIN:VEVENT', `UID:zad-${yy}${mm}${dd}-${k}@zad-almuslim`, `DTSTAMP:${stamp}`, `DTSTART:${yy}${mm}${dd}T${pad(h)}${pad(mi)}00`, 'DURATION:PT15M', `SUMMARY:أذان ${n}`, `DESCRIPTION:${PLACE || ''} — زاد المسلم`, 'TRANSP:TRANSPARENT',
+          'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:حان موعد أذان ${n}`, 'TRIGGER:PT0M', 'END:VALARM');
+        if(NOTI.lead) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:أذان ${n} بعد ${NOTI.lead} دقيقة`, `TRIGGER:-PT${NOTI.lead}M`, 'END:VALARM');
+        L.push('END:VEVENT');
+      });
+    });
+    L.push('END:VCALENDAR');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([L.join('\r\n')], {type:'text/calendar;charset=utf-8'}));
+    a.download = 'mawaqit-zad-almuslim.ics'; document.body.appendChild(a); a.click(); a.remove();
+    $('#notifyHint').textContent = `تم تجهيز مواقيت ${ar(days.length)} يومًا. افتح الملف واختر «إضافة» إلى التقويم، فيصلك تنبيه عند كل أذان حتى لو كان الموقع مقفولًا. كرّرها كل شهر.`;
+  }catch(e){ toast('تعذر تجهيز المواقيت الآن، حاول مرة أخرى'); }
+  btn.disabled = false; btn.textContent = old;
+};
 
 /* ---------- الأيام الفاضلة ---------- */
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); x.setHours(12,0,0,0); return x; };
