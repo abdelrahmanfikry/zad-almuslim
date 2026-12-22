@@ -6,6 +6,18 @@ service cloud.firestore {
     function me(uid) { return signed() && request.auth.uid == uid; }
     function circle(c) { return get(/databases/$(database)/documents/circles/$(c)).data; }
     function member(c) { return signed() && exists(/databases/$(database)/documents/circles/$(c)/members/$(request.auth.uid)); }
+    // أرقام المستندات حروف وأرقام فقط، فلا تحمل علامات HTML
+    function idOk(id) { return id.matches('^[A-Za-z0-9_-]{1,128}$'); }
+    // حقول العضو من متابعته، وكلها اختيارية حتى تعمل النسخ القديمة من الموقع
+    function statsOk(d) {
+      return d.keys().hasOnly(['name','photo','d','n','q','am','pm','wk','pts','streak','at'])
+        && d.get('photo','') is string && d.get('photo','').size() <= 1000
+        && d.get('d','') is string && d.get('d','').size() <= 10 && d.get('wk','') is string && d.get('wk','').size() <= 10
+        && d.get('n',0) is int && d.get('n',0) >= 0 && d.get('n',0) <= 5
+        && d.get('pts',0) is int && d.get('pts',0) >= 0 && d.get('pts',0) <= 63
+        && d.get('streak',0) is int && d.get('streak',0) >= 0 && d.get('streak',0) <= 90
+        && d.get('q',false) is bool && d.get('am',false) is bool && d.get('pm',false) is bool;
+    }
     function nameOk(n) { return n is string && n.size() > 0 && n.size() <= 40; }
 
     // بيانات كل مستخدم: هو وحده يقرأها ويكتبها
@@ -27,13 +39,15 @@ service cloud.firestore {
       match /members/{uid} {
         allow read: if member(c);
         allow create, update: if me(uid) && exists(/databases/$(database)/documents/circles/$(c))
-                              && nameOk(request.resource.data.name);
+                              && nameOk(request.resource.data.name) && statsOk(request.resource.data);
         allow delete: if me(uid) || (signed() && circle(c).owner == request.auth.uid);
       }
 
       match /challenges/{ch} {
         allow read: if member(c);
-        allow create: if member(c) && request.resource.data.by == request.auth.uid
+        allow create: if member(c) && idOk(ch) && request.resource.data.by == request.auth.uid
+                      && request.resource.data.keys().hasOnly(['title','target','kind','unit','by','at'])
+                      && request.resource.data.unit is string && request.resource.data.unit.size() <= 20
                       && request.resource.data.title is string && request.resource.data.title.size() <= 60
                       && request.resource.data.target is int && request.resource.data.target > 0 && request.resource.data.target <= 100000
                       && request.resource.data.kind in ['each', 'group'];
@@ -48,10 +62,14 @@ service cloud.firestore {
 
       match /feed/{f} {
         allow read: if member(c);
-        allow create: if member(c) && request.resource.data.from == request.auth.uid
+        allow create: if member(c) && idOk(f) && request.resource.data.from == request.auth.uid
+                      && request.resource.data.keys().hasOnly(['from','fromName','to','kind','t','at'])
+                      && request.resource.data.to.size() <= 128
                       && request.resource.data.kind in ['cheer', 'remind', 'done', 'join', 'ch', 'chdone', 'cheerall']
                       && request.resource.data.to is string && request.resource.data.t is string
                       && request.resource.data.t.size() <= 60 && nameOk(request.resource.data.fromName);
+        // صاحب الرسالة أو صاحب الرابطة يقدر يمسحها
+        allow delete: if signed() && (resource.data.from == request.auth.uid || circle(c).owner == request.auth.uid);
       }
     }
   }
