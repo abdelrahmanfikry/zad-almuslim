@@ -2,8 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-binqb2R1dOXtanZkXiPlH7xqX6QdRlnMXl6r1KVFky4=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https: http:; connect-src 'self' https: wss:; frame-src https://*.firebaseapp.com https://accounts.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>زاد المسلم — القرآن والصلاة والأذكار والحج والعمرة</title>
 <meta name="description" content="القرآن الكريم مع تلاوات كبار القراء وتنزيلها، مواقيت الصلاة، إمساكية رمضان، الأذكار، دليل مفصّل للحج والعمرة، فتاوى مختصرة، والقبلة.">
 <script>(function(){var d=document.documentElement,g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};var t=g('zad-theme');if(t&&t!=='auto')d.dataset.theme=t;d.dataset.skin=g('zad-skin')||'kiswa';var f=g('zad-hfont');if(f)d.dataset.hfont=f;var s=g('zad-fs');if(s)d.dataset.fs=s;})();</script>
@@ -18,9 +17,10 @@
 <meta name="theme-color" content="#17171A">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preload" href="fonts/amiri-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/noto-kufi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="topbar">
@@ -34,7 +34,6 @@
     </div>
   </div>
 </header>
-<p class="offline" id="offline" role="status" hidden>أنت غير متصل. المواقيت والأذكار وما حفظته من القرآن تعمل على جهازك.</p>
 
 <main>
 <section class="hero" id="home" data-scr="home">
@@ -42,23 +41,19 @@
     <div class="arch" aria-hidden="true"></div>
     <p class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
     <div class="hizam"><p>لا إله إلا الله محمد رسول الله</p></div>
-    <div class="next">
+    <div class="next" aria-live="polite">
       <div>
         <div class="label">الصلاة القادمة</div>
         <div class="pname" id="nextName">…</div>
         <div class="city" id="nextCity"></div>
       </div>
-      <div class="count" id="nextCount" aria-live="off">--:--:--</div>
+      <div class="count" id="nextCount">--:--:--</div>
     </div>
-    <div class="dayline" id="dayline" role="img" aria-label="مواقيت اليوم من الفجر إلى العشاء"></div>
-    <div class="hacts">
     <button class="hcont" id="heroCont" hidden></button>
-      <button class="hnow" id="nowCard" hidden></button>
-    </div>
     <div class="seasons" id="seasons"><button id="installBtn">ثبّت الموقع كتطبيق</button></div>
     <nav class="tiles" aria-label="الأقسام">
       <a href="#quran" class="t-quran"><i></i><b>القرآن الكريم</b><small>قراءة واستماع وإذاعات</small></a>
-      <a href="#prayer" class="t-prayer"><i></i><b>الصلاة</b><small>المواقيت والقبلة والسبحة</small></a>
+      <a href="#prayer" class="t-prayer"><i></i><b>الصلاة</b><small>المواقيت والتقويم والقبلة</small></a>
       <a href="#adhkar" class="t-adhkar"><i></i><b>الأذكار</b><small>والأحاديث والأسماء الحسنى</small></a>
       <a href="#ramadan" class="t-ramadan"><i></i><b>رمضان</b><small>الإمساكية وجدول العبادات</small></a>
       <a href="#hajj" class="t-hajj"><i></i><b>الحج والعمرة</b><small>دليل خطوة بخطوة</small></a>
@@ -66,6 +61,14 @@
       <a href="#tracker" class="t-tracker"><i></i><b>متابعتي والرابطة</b><small>عباداتك وتشجيع أصحابك</small></a>
       <a href="#kids" class="t-kids"><i></i><b>للأطفال</b><small>تعليم ممتع للصغار</small></a>
     </nav>
+    <div class="today" id="todayCard" aria-live="polite">
+      <div class="tday" id="tdayLine"></div>
+      <div class="tcards">
+        <article class="tc"><h3>آية اليوم</h3><p class="tq" id="tdAyah">…</p><div class="tsrc" id="tdAyahSrc"></div><div class="tact"><button class="btn sm" id="tdAyahOpen">افتح في المصحف</button><button class="btn sm" data-share="ayah">مشاركة</button></div></article>
+        <article class="tc"><h3>حديث اليوم</h3><p id="tdHadith"></p><div class="tsrc" id="tdHadithSrc"></div><div class="tact"><button class="btn sm" data-share="hadith">مشاركة</button></div></article>
+        <article class="tc"><h3>دعاء اليوم</h3><p id="tdDua"></p><div class="tsrc" id="tdDuaSrc"></div><div class="tact"><button class="btn sm" data-share="dua">مشاركة</button></div></article>
+      </div>
+    </div>
     <p class="dedication">هذا العمل صدقة جارية على روح جدي وجدتي وعلى سائر أموات المسلمين</p>
   </div>
 </section>
@@ -105,19 +108,15 @@
             <button class="btn" id="dlText"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>تنزيل نص السورة</span></button>
             <button class="btn" id="saveOff"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg><span>حفظ للاستماع بدون نت</span></button>
             <select id="speed" aria-label="سرعة التلاوة"><option value="0.75">سرعة ٠٫٧٥</option><option value="1" selected>سرعة عادية</option><option value="1.25">سرعة ١٫٢٥</option><option value="1.5">سرعة ١٫٥</option></select>
-            <button class="btn" id="back10" aria-label="تأخير ١٠ ثوانٍ">−١٠ ث</button>
-            <button class="btn" id="fwd10" aria-label="تقديم ١٠ ثوانٍ">+١٠ ث</button>
-            <select id="sleep" aria-label="مؤقت النوم"><option value="">مؤقت النوم: بدون</option><option value="15">أوقف بعد ١٥ دقيقة</option><option value="30">أوقف بعد ٣٠ دقيقة</option><option value="45">أوقف بعد ٤٥ دقيقة</option><option value="60">أوقف بعد ساعة</option><option value="end">أوقف بعد نهاية السورة</option></select>
             <label><input type="checkbox" id="autoNext"> انتقل للسورة التالية تلقائيًا</label>
           </div>
           <div class="ahint" id="aHint"></div>
         </div>
-        <button class="btn primary readbtn" id="readBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>وضع القراءة</button>
         <button class="btn optbtn" id="optBtn" aria-expanded="false" aria-controls="reader">خيارات</button>
         <div class="rnav">
           <button class="btn" id="rPrev">السورة السابقة</button>
           <button class="btn" id="rNext">السورة التالية</button>
-          <button class="btn" id="rClose">كل السور</button>
+          <button class="btn" id="rClose">إغلاق</button>
         </div>
       </div>
       <div class="rtools">
@@ -125,7 +124,6 @@
         <div class="seg" role="group" aria-label="التفسير"><button id="tafsirBtn" aria-pressed="false">التفسير</button></div>
         <select id="tafsirSel" aria-label="اختر التفسير" hidden></select>
         <div class="seg" role="group" aria-label="حجم الخط"><button id="fontDown" aria-label="تصغير الخط">أ−</button><button id="fontUp" aria-label="تكبير الخط">أ+</button></div>
-        <div class="seg" role="group" aria-label="المسافة بين السطور"><button id="lhDown" aria-label="تضييق السطور">سطور −</button><button id="lhUp" aria-label="توسيع السطور">سطور +</button></div>
         <div class="seg" role="group" aria-label="التجويد"><button id="tajBtn" aria-pressed="false">التجويد الملوّن</button></div>
         <div class="seg" role="group" aria-label="وضع الحفظ"><button id="hifzBtn" aria-pressed="false">وضع الحفظ</button></div>
         <span class="small">مكانك في القراءة والاستماع يُحفظ تلقائيًا. اضغط على أي آية لتشغيلها أو وضع علامة أو مشاركتها</span>
@@ -154,7 +152,14 @@
     </div>
     <div class="qgrid">
       <div class="box" id="khatma"></div>
-      <div class="box"><h3>آياتي المحفوظة <span class="cnt" id="marksCount"></span></h3><ul class="olist marks" id="marksList"></ul></div>
+      <div class="box" id="hifzPlan">
+        <h3>محفوظاتي ومراجعتها</h3>
+        <p class="small" style="margin-top:0">سجّل السور اللي حافظها، وكل يوم هنقترح عليك مراجعة جزء منها بحيث تراجع كل محفوظك مرة في الأسبوع.</p>
+        <div class="pair hp-add"><select id="hpSel" aria-label="اختر سورة"></select><button class="btn" id="hpAdd">أضف</button><button class="btn" id="hpJuz30" title="إضافة جزء عمّ كله">جزء عمّ</button></div>
+        <h4>مراجعة اليوم</h4>
+        <ul class="hp-today" id="hpToday"></ul>
+        <details class="hp-all"><summary id="hpCount">كل محفوظاتي</summary><div class="hp-chips" id="hpAll"></div></details>
+      </div>
       <div class="box">
         <h3>القرآن بدون إنترنت</h3>
         <p class="small" style="margin-top:0">احفظ نصوص السور مع التفسير على جهازك، واحفظ أي تلاوة من مشغل السورة بزر «حفظ للاستماع بدون نت».</p>
@@ -226,7 +231,7 @@
       <div class="hgrid" id="tunes"></div>
       <button class="btn primary" id="pSave">حفظ وتحديث المواقيت</button>
     </details>
-    <p class="small" id="notifyHint">الأذان يعمل ما دام الموقع مفتوحًا. لو قفلت الشاشة أو المتصفح قد يوقفه الهاتف، فأضف المواقيت لتقويم موبايلك ليصلك التنبيه في وقته.</p>
+    <p class="small" id="notifyHint">الأذان يعمل والموقع مفتوح أو في الخلفية. لو هتقفل المتصفح، أضف المواقيت لتقويم موبايلك فيصلك التنبيه في وقته.</p>
     <p class="muted" id="pMethod" style="font-size:.85rem;margin-top:.6rem"></p>
 
     <div class="two" style="margin-top:2rem">
@@ -276,7 +281,7 @@
           <label><input type="checkbox" id="suhoorOn"> ذكّرني بالسحور قبل الفجر</label>
           <select id="suhoorLead" aria-label="موعد تذكير السحور"><option value="30">بنصف ساعة</option><option value="45">بـ٤٥ دقيقة</option><option value="60">بساعة</option><option value="90">بساعة ونصف</option></select>
         </div>
-        <p class="small" id="suhoorHint">يعمل التذكير ما دام الموقع مفتوحًا. لا تعتمد عليه وحده وأنت نائم: اضبط منبّه الهاتف أيضًا.</p>
+        <p class="small" id="suhoorHint">يعمل التذكير يوميًا ما دام مفعّلًا والموقع مفتوح أو في الخلفية.</p>
         <div class="hactions">
           <button class="btn" id="rmKhatma">ابدأ ختمة رمضان: جزء كل يوم</button>
           <button class="btn" id="rmDuas">أدعية رمضان</button>
@@ -409,10 +414,8 @@
 <section class="block" id="adhkar" data-scr="adhkar">
   <div class="wrap">
     <div class="head"><div><h2>الأذكار والأدعية</h2><p class="sub">اضغط على الذكر بعد قراءته لينقص العدد حتى يكتمل</p></div>
-      <div class="hactions"><div class="seg" role="group" aria-label="حجم خط الأذكار"><button id="azDown" aria-label="تصغير خط الأذكار">أ−</button><button id="azUp" aria-label="تكبير خط الأذكار">أ+</button></div>
-      <button class="btn" id="resetAdhkar">إعادة العدّ</button></div></div>
+      <button class="btn" id="resetAdhkar">إعادة العدّ</button></div>
     <div class="tabs scroll" role="tablist" id="adhkarTabs"></div>
-    <div class="azprog" id="azProg" aria-live="polite"><div class="pbar"><i style="width:0"></i></div><span></span></div>
     <div class="dhikrs" id="dhikrs"></div>
   </div>
 </section>
@@ -435,6 +438,13 @@
         <h4>مناسبات قادمة</h4>
         <ul class="olist" id="fadlNext"></ul>
         <p class="small">التواريخ حسب تقويم أم القرى، وقد تختلف يومًا حسب رؤية الهلال في بلدك.</p>
+      </div>
+      <div class="box" id="qada">
+        <h3>قضاء الصلوات الفائتة</h3>
+        <p class="small" style="margin-top:0">سجّل الصلوات اللي عليك، وكل ما تقضي صلاة دوس «قضيت واحدة».</p>
+        <div class="qd-rows" id="qdRows"></div>
+        <div class="pair qd-add"><input type="number" id="qdDays" min="1" max="20000" inputmode="numeric" placeholder="عدد الأيام"><button class="btn" id="qdAddDays">أضف أيامًا كاملة</button></div>
+        <p class="small" id="qdTotal"></p>
       </div>
     </div>
   </div>
@@ -1106,6 +1116,19 @@
 </section>
 
 <!-- السبحة والقبلة -->
+<section class="block" id="hcal" data-scr="prayer">
+  <div class="wrap">
+    <div class="head"><div><h2>التقويم الهجري</h2><p class="sub">الشهر الهجري بالتاريخ الميلادي، مع المناسبات والأيام اللي يُستحب صيامها</p></div></div>
+    <div class="box">
+      <div class="hc-nav"><button class="btn" id="hcPrev" aria-label="الشهر السابق">›</button><b id="hcTitle"></b><button class="btn" id="hcNext" aria-label="الشهر التالي">‹</button></div>
+      <div class="hc-grid" id="hcGrid" role="grid"></div>
+      <div class="hc-legend small"><span><i class="dot f"></i> يُستحب صيامه</span><span><i class="dot e"></i> عيد / لا يُصام</span><span><i class="dot j"></i> جمعة</span></div>
+      <div class="hc-day" id="hcDay"></div>
+      <p class="small">حسب تقويم أم القرى، وقد يختلف يومًا حسب رؤية الهلال في بلدك.</p>
+    </div>
+  </div>
+</section>
+
 <section class="block" id="tasbih" data-scr="prayer">
   <div class="wrap">
     <div class="head"><div><h2>السبحة واتجاه القبلة</h2></div></div>
@@ -1139,7 +1162,7 @@
 <!-- البيانات -->
 <section class="block" id="mydata" data-scr="tracker">
   <div class="wrap">
-    <div class="head"><div><h2>بياناتك</h2><p class="sub">متابعتك وعلاماتك وختمتك وإعداداتك محفوظة على هذا الجهاز، وعلى حسابك إن سجّلت الدخول في «الرابطة»</p></div></div>
+    <div class="head"><div><h2>بياناتك</h2><p class="sub">متابعتك وعلاماتك وختمتك وإعداداتك محفوظة على هذا الجهاز فقط</p></div></div>
     <div class="box">
       <p style="margin-top:0">احفظ نسخة احتياطية في ملف، واسترجعها على نفس الجهاز أو على جهاز آخر.</p>
       <div class="hactions">
@@ -1158,7 +1181,7 @@
     <p class="ded">اللهم اغفر لجدي وجدتي وارحمهما، واجعل هذا العمل في ميزان حسناتهما</p>
     <p>نص القرآن من AlQuran Cloud، والتلاوات من MP3Quran، ومواقيت الصلاة من AlAdhan.</p>
     <p id="iosHint" hidden>على الآيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية» ليعمل كتطبيق.</p>
-    <p style="font-size:.8rem">الإصدار ١٠ — تحديث ٢٢ ديسمبر ٢٠٢٦</p>
+    <p style="font-size:.8rem">الإصدار ١٠ — تحديث ٢٧ ديسمبر ٢٠٢٦</p>
     <p>© <span id="yr"></span> زاد المسلم — <a href="https://wa.me/qr/6LXHRPBGEJSFD1" target="_blank" rel="noopener">تواصل مع المطوّر</a></p>
   </div>
 </footer>
@@ -1167,7 +1190,7 @@
   <div class="dscrim" data-close></div>
   <nav class="dpanel" aria-label="أقسام الموقع">
     <div class="dhead"><b>زاد المسلم</b><button class="dclose" data-close aria-label="إغلاق القائمة">✕</button></div>
-    <ul><li><a href="#home" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>الرئيسية</span></a></li><li><a href="#quran" data-go="quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg><span>القرآن الكريم</span></a><div class="dsub"><a href="#radio">الإذاعات</a></div></li><li><a href="#prayer" data-go="prayer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>الصلاة</span></a><div class="dsub"><a href="#tasbih">القبلة والسبحة</a></div></li><li><a href="#adhkar" data-go="adhkar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><circle cx="18" cy="10" r="2"/><circle cx="16" cy="17" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="6" cy="10" r="2"/></svg><span>الأذكار</span></a><div class="dsub"><a href="#hadith">الأحاديث</a><a href="#asma">الأسماء الحسنى</a></div></li><li><a href="#ramadan" data-go="ramadan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg><span>رمضان</span></a></li><li><a href="#hajj" data-go="hajj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9l8-4 8 4v10H4z"/><path d="M4 12h16"/></svg><span>الحج والعمرة</span></a></li><li><a href="#fatwa" data-go="fiqh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6z"/></svg><span>فتاوى وزكاة</span></a><div class="dsub"><a href="#zakat">حاسبة الزكاة</a></div></li><li><a href="#tracker" data-go="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg><span>متابعتي</span></a><div class="dsub"><a href="#league">الرابطة</a><a href="#mydata">النسخة الاحتياطية</a></div></li><li><a href="#kids" data-go="kids"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>للأطفال</span></a></li></ul>
+    <ul><li><a href="#home" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>الرئيسية</span></a></li><li><a href="#quran" data-go="quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg><span>القرآن الكريم</span></a><div class="dsub"><a href="#radio">الإذاعات</a></div></li><li><a href="#prayer" data-go="prayer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>الصلاة</span></a><div class="dsub"><a href="#hcal">التقويم الهجري</a><a href="#tasbih">القبلة والسبحة</a></div></li><li><a href="#adhkar" data-go="adhkar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><circle cx="18" cy="10" r="2"/><circle cx="16" cy="17" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="6" cy="10" r="2"/></svg><span>الأذكار</span></a><div class="dsub"><a href="#hadith">الأحاديث</a><a href="#asma">الأسماء الحسنى</a></div></li><li><a href="#ramadan" data-go="ramadan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg><span>رمضان</span></a></li><li><a href="#hajj" data-go="hajj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9l8-4 8 4v10H4z"/><path d="M4 12h16"/></svg><span>الحج والعمرة</span></a></li><li><a href="#fatwa" data-go="fiqh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6z"/></svg><span>فتاوى وزكاة</span></a><div class="dsub"><a href="#zakat">حاسبة الزكاة</a></div></li><li><a href="#tracker" data-go="tracker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg><span>متابعتي</span></a><div class="dsub"><a href="#league">الرابطة</a><a href="#mydata">النسخة الاحتياطية</a></div></li><li><a href="#kids" data-go="kids"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>للأطفال</span></a></li></ul>
     <div class="dtools"><button class="btn" id="dSearch">ابحث في الموقع</button><button class="btn" id="dTheme">التصميم والمظهر</button></div>
   </nav>
 </div>
@@ -1195,32 +1218,22 @@
     </div>
   </div>
 </div>
-<div class="readbar" id="readBar" role="toolbar" aria-label="أدوات وضع القراءة" hidden>
-  <button id="rdExit" aria-label="الخروج من وضع القراءة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <b id="rdTitle"></b>
-  <button id="rdDown" aria-label="تصغير الخط">أ−</button><button id="rdUp" aria-label="تكبير الخط">أ+</button>
-  <button id="rdTheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
-  <button id="rdPlay"></button>
-</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="mini" id="mini" hidden>
-  <i class="mbar" id="mBar"></i>
   <div class="wrap">
     <button class="mbtn main" id="mPlay" aria-label="تشغيل أو إيقاف مؤقت"></button>
     <div class="minfo"><b id="mTitle"></b><span id="mSub"></span></div>
-    <button class="mbtn" id="mPrev" aria-label="السابق"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6v12h2V6zM18 6L8 12l10 6z" transform="matrix(-1 0 0 1 22 0)"/></svg></button>
     <button class="mbtn" id="mNext" aria-label="التالي"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 6v12h-2V6zM4 6l10 6-10 6z" transform="matrix(-1 0 0 1 22 0)"/></svg></button>
     <button class="mbtn" id="mClose" aria-label="إيقاف وإغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 </div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-label="خيارات الآية">
+<div class="sheet" id="sheet" role="dialog" aria-label="خيارات الآية">
   <div class="wrap">
     <b id="shTitle"></b>
     <div class="prev" id="shPrev"></div>
     <div class="acts">
       <button class="btn primary" id="shPlay">تشغيل من هنا</button>
       <button class="btn" id="shMark">ضع علامتي هنا</button>
-      <button class="btn" id="shSave">احفظ الآية</button>
       <button class="btn" id="shShare">مشاركة كصورة</button>
       <button class="btn" id="shCopy">نسخ النص</button>
       <button class="btn" id="shLink">رابط الآية</button>
@@ -1240,9 +1253,7 @@
   </div>
 </div>
 
-<script src="prayer-calc.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script src="reading.js?v=11"></script>
-<script type="module" src="cloud.js?v=11"></script>
+<script src="app.js?v=10"></script>
+<script type="module" src="cloud.js?v=10"></script>
 </body>
 </html>

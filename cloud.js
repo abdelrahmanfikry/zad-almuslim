@@ -13,28 +13,18 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const el = id => document.getElementById(id);
 
 /* ---------- المفاتيح التي تُزامَن ---------- */
-const SYNC = ['zad-last','zad-listen','zad-mark','zad-khatma','zad-track','zad-check','zad-reciter','zad-place','zad-pray','zad-noti','zad-sound','zad-suhoor','zad-tafsired','zad-tafsirname','zad-qs','zad-marks'];
+const SYNC = ['zad-last','zad-listen','zad-mark','zad-khatma','zad-track','zad-check','zad-reciter','zad-place','zad-pray','zad-noti','zad-sound','zad-suhoor','zad-tafsired','zad-tafsirname','zad-qs','zad-qada','zad-hifz'];
 const isSync = k => SYNC.includes(k) || /^zad-rm-\d+$/.test(k);
 const TS = () => store.get('zad-sync-ts', {});
 let FX = null, USER = null, pushT = 0, pubT = 0, applying = false;
 
-/* المكان في القراءة والاستماع يتغيّر كل ثوانٍ: نجمعه ونرفعه مرة كل دقيقتين وعند مغادرة الصفحة،
-   وباقي البيانات (المتابعة، الختمة، العلامات) بعد ثوانٍ. هكذا لا نستهلك حصة Firestore المجانية */
-const SLOW = ['zad-last','zad-listen'], SLOW_MS = 120000;
-let dirty = false, lastPush = 0, pushAt = 0;
-function queuePush(k){
-  const at = Date.now() + (SLOW.includes(k) ? Math.max(4000, SLOW_MS - (Date.now() - lastPush)) : 2500);
-  if(pushAt && pushAt <= at) return;
-  clearTimeout(pushT); pushAt = at; pushT = setTimeout(push, at - Date.now());
-}
 // نلتقط كل حفظ محلي لمفاتيح المزامنة
 const _set = store.set;
 store.set = function(k, v){
   _set.call(store, k, v);
   if(applying || !isSync(k)) return;
   const t = TS(); t[k] = Date.now(); _set.call(store, 'zad-sync-ts', t);
-  dirty = true;
-  if(USER) queuePush(k);
+  if(USER){ clearTimeout(pushT); pushT = setTimeout(push, 2500); }
   if(k === 'zad-track' && USER){ clearTimeout(pubT); pubT = setTimeout(publishStats, 3000); }
 };
 
@@ -107,10 +97,7 @@ async function onUser(u, relinked){
     const d = snap.exists() ? snap.data() : {};
     ME = {name: d.name || USER.displayName || store.get('zad-myname', '') || 'ضيف', circles: d.circles || []};
     mergeIn(d.data || {}, d.ts || {});
-    // نكتب فقط لو على الجهاز شيء ليس على الحساب
-    const lt = TS(), cloud = d.data || {}; let need = !snap.exists() || !d.name;
-    for(let i = 0; i < localStorage.length && !need; i++){ const k = localStorage.key(i); if(isSync(k) && localStorage.getItem(k) !== cloud[k] && (lt[k] || 1) >= ((d.ts || {})[k] || 0)) need = true; }
-    if(need) await push(true); else setSync('✓ محفوظ على حسابك');
+    await push(true);
   }catch(e){ setSync('تعذرت المزامنة الآن، ستُعاد تلقائيًا'); }
   el('lgName').textContent = ME.name; el('lgNameIn').value = ME.name;
   // متابعة التغييرات من الأجهزة الأخرى
@@ -148,16 +135,15 @@ function mergeIn(data, ts){
 function refreshUI(keys){
   try{
     if(keys.includes('zad-track') && typeof TR !== 'undefined'){ TR = store.get('zad-track', {}); renderTracker(); }
-    if(keys.includes('zad-marks') && typeof drawMarks === 'function') drawMarks();
     if(keys.includes('zad-mark') && typeof MARK !== 'undefined'){ MARK = store.get('zad-mark', null); }
     if(typeof updateContinue === 'function') updateContinue();
     if(keys.includes('zad-khatma') && typeof renderKhatma === 'function') renderKhatma();
+    if(keys.includes('zad-qada') && window.renderQada) window.renderQada();
+    if(keys.includes('zad-hifz') && window.renderHifzPlan) window.renderHifzPlan();
   }catch(e){}
 }
 async function push(force){
-  clearTimeout(pushT); pushAt = 0;
-  if(!USER || !FX || (!dirty && force !== true)) return;
-  dirty = false; lastPush = Date.now();
+  if(!USER || !FX) return;
   const lt = TS(), data = {}, ts = {};
   for(let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i); if(!isSync(k)) continue;
@@ -167,7 +153,7 @@ async function push(force){
     const {fs, db} = FX;
     await fs.setDoc(fs.doc(db, 'users', USER.uid), {data, ts, name: ME.name, circles: ME.circles, at: fs.serverTimestamp()}, {merge:true});
     setSync('✓ محفوظ على حسابك — ' + new Date().toLocaleTimeString('ar-EG', {hour:'numeric', minute:'2-digit'}));
-  }catch(e){ dirty = true; setSync('تعذر الحفظ الآن، سيُعاد عند الاتصال'); }
+  }catch(e){ setSync('تعذر الحفظ الآن، سيُعاد عند الاتصال'); }
 }
 
 /* ---------- إحصاءات المتابعة للرابطة ---------- */
@@ -180,11 +166,9 @@ function stats(){
   for(let i = PRAYER_KEYS.every(k => done.has(k)) ? 0 : 1; i < 90; i++){ const s = new Set(T[dkey(addDays(today, -i))] || []); if(PRAYER_KEYS.every(k => s.has(k))) streak++; else break; }
   return {d: dkey(today), n: PRAYER_KEYS.filter(k => done.has(k)).length, q: done.has('quran'), am: done.has('am'), pm: done.has('pm'), wk: weekKey(), pts, streak};
 }
-let lastPub = '';
 async function publishStats(){
   if(!USER || !FX || !ME.circles.length) return;
-  const {fs, db} = FX, s = stats(), sig = JSON.stringify([USER.uid, ME.name, USER.photoURL, s, ME.circles.map(c => c.id)]);
-  if(sig === lastPub) return; lastPub = sig;
+  const {fs, db} = FX, s = stats();
   for(const c of ME.circles){
     try{ await fs.setDoc(fs.doc(db, 'circles', c.id, 'members', USER.uid), {name: ME.name, photo: USER.photoURL || '', ...s, at: fs.serverTimestamp()}, {merge:true}); }catch(e){}
   }
@@ -212,15 +196,12 @@ async function createCircle(){
 async function joinCircle(){
   const id = el('lgCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if(id.length !== 6){ toast('الكود ٦ حروف وأرقام'); return; }
-  if(!USER){ showErr('سجّل دخولك أولًا ثم اضغط «انضمام».'); return; }
   const {fs, db} = FX; showErr('');
   try{
     const c = await fs.getDoc(fs.doc(db, 'circles', id));
     if(!c.exists()){ showErr('مفيش رابطة بالكود ده. اتأكد منه.'); return; }
-    // لا انضمام أبدًا بدون موافقة صريحة: الأعضاء يرون الاسم والصورة والمتابعة
-    if(!ME.circles.some(x => x.id === id) && !window.confirm(`تنضم إلى رابطة «${String(c.data().name || '').slice(0, 40)}»؟\n\nأعضاؤها سيرون اسمك وصورتك وعدد فروضك وأورادك وأيامك المتتالية. تقدر تغادر في أي وقت.`)){ el('lgCode').value = ''; return; }
     await fs.setDoc(fs.doc(db, 'circles', id, 'members', USER.uid), {name: ME.name, photo: USER.photoURL || '', ...stats(), at: fs.serverTimestamp()});
-    ME.circles = [...ME.circles.filter(x => x.id !== id), {id, name: String(c.data().name || '').slice(0, 40)}]; await saveMe();
+    ME.circles = [...ME.circles.filter(x => x.id !== id), {id, name: c.data().name}]; await saveMe();
     el('lgCode').value = ''; CUR = id; store.set('zad-circle', id); renderCircles(); watchFeeds();
     post(id, 'join', 'all'); toast('انضممت إلى ' + c.data().name);
   }catch(e){ showErr('تعذر الانضمام: ' + (e.code || e.message)); }
@@ -234,9 +215,6 @@ async function leaveCircle(){
 }
 
 /* ---------- عرض الرابطة ---------- */
-// المعرّف الحقيقي يُكتب بعد بيانات المستند، فلا ينتحله حقل id مكتوب داخلها
-const row = d => ({...d.data(), id: d.id});
-const nz = v => Math.max(0, Math.min(1e6, Math.floor(Number(v)) || 0));
 let circleUnsubs = [], MEMBERS = [], CHS = [], PROG = {};
 function renderCircles(){
   const tabs = el('lgTabs');
@@ -253,21 +231,21 @@ function openCircle(id){
   if(opened === id && circleUnsubs.length) return;
   circleUnsubs.forEach(f => f()); circleUnsubs = []; opened = id; MEMBERS = []; CHS = []; PROG = {};
   const {fs, db} = FX;
-  circleUnsubs.push(fs.onSnapshot(fs.collection(db, 'circles', id, 'members'), s => { MEMBERS = s.docs.map(d => row(d)); renderRank(); renderCh(); }, () => {}));
+  circleUnsubs.push(fs.onSnapshot(fs.collection(db, 'circles', id, 'members'), s => { MEMBERS = s.docs.map(d => ({id: d.id, ...d.data()})); renderRank(); renderCh(); }, () => {}));
   circleUnsubs.push(fs.onSnapshot(fs.collection(db, 'circles', id, 'challenges'), s => {
-    CHS = s.docs.map(d => row(d)).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
+    CHS = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
     CHS.forEach(ch => { if(PROG[ch.id]) return; PROG[ch.id] = {};
-      circleUnsubs.push(fs.onSnapshot(fs.collection(db, 'circles', id, 'challenges', ch.id, 'progress'), p => { PROG[ch.id] = Object.fromEntries(p.docs.map(d => [d.id, nz(d.data().n)])); renderCh(); }, () => {})); });
+      circleUnsubs.push(fs.onSnapshot(fs.collection(db, 'circles', id, 'challenges', ch.id, 'progress'), p => { PROG[ch.id] = Object.fromEntries(p.docs.map(d => [d.id, d.data().n || 0])); renderCh(); }, () => {})); });
     renderCh();
   }, () => {}));
   renderFeed();
 }
 function renderRank(){
   const wk = weekKey(), today = dkey(new Date());
-  const L = MEMBERS.map(m => ({...m, p: m.wk === wk ? Math.min(63, nz(m.pts)) : 0, streak: nz(m.streak), n: Math.min(5, nz(m.n)), t: m.d === today})).sort((a, b) => b.p - a.p);
+  const L = MEMBERS.map(m => ({...m, p: m.wk === wk ? (m.pts || 0) : 0, t: m.d === today})).sort((a, b) => b.p - a.p);
   el('lgRank').innerHTML = L.map((m, i) => `<li class="${m.id === USER.uid ? 'me' : ''}">
     <span class="rk">${['🥇','🥈','🥉'][i] || ar(i + 1)}</span>
-    <span class="nm"><b>${esc(String(m.name || 'بدون اسم').slice(0, 40))}</b><small>${m.t ? `صلّى ${ar(m.n || 0)} من ٥ اليوم${m.q ? ' · ورد القرآن ✓' : ''}${m.am ? ' · الصباح ✓' : ''}${m.pm ? ' · المساء ✓' : ''}` : 'لم يسجّل اليوم بعد'}${m.streak > 1 ? ` · 🔥 ${ar(m.streak)} يوم` : ''}</small></span>
+    <span class="nm"><b>${esc(m.name)}</b><small>${m.t ? `صلّى ${ar(m.n || 0)} من ٥ اليوم${m.q ? ' · ورد القرآن ✓' : ''}${m.am ? ' · الصباح ✓' : ''}${m.pm ? ' · المساء ✓' : ''}` : 'لم يسجّل اليوم بعد'}${m.streak > 1 ? ` · 🔥 ${ar(m.streak)} يوم` : ''}</small></span>
     <span class="pt">${ar(m.p)}<small> نقطة</small></span>
     ${m.id === USER.uid ? '' : `<span class="ac"><button data-cheer="${esc(m.id)}" title="شجّعه">👏</button><button data-remind="${esc(m.id)}" title="ذكّره">🔔</button></span>`}
   </li>`).join('') || '<li class="muted small">جارٍ التحميل…</li>';
@@ -285,7 +263,7 @@ function renderCh(){
   const nm = id => (MEMBERS.find(m => m.id === id) || {}).name || '…';
   box.innerHTML = CHS.map(ch => {
     const P = PROG[ch.id] || {}, mine = P[USER.uid] || 0, total = Object.values(P).reduce((a, b) => a + b, 0);
-    const done = ch.kind === 'group' ? total : mine, pc = Math.min(100, Math.round(done / Math.max(1, nz(ch.target)) * 100));
+    const done = ch.kind === 'group' ? total : mine, pc = Math.min(100, Math.round(done / ch.target * 100));
     const step = ch.target >= 100 ? [1, 10, 100] : ch.target >= 20 ? [1, 5] : [1];
     const rows = Object.entries(P).sort((a, b) => b[1] - a[1]).map(([u, n]) => `<span>${esc(nm(u))}: ${ar(n)}</span>`).join('');
     return `<div class="lgch"><div class="lghead"><b>${esc(ch.title)}</b><small>${ch.kind === 'group' ? `للرابطة: ${ar(total)} من ${ar(ch.target)} ${esc(ch.unit)}` : `نصيبك: ${ar(mine)} من ${ar(ch.target)} ${esc(ch.unit)}`}</small></div>
@@ -343,7 +321,7 @@ function watchFeeds(){
   ME.circles.forEach(c => {
     let first = true;
     feedUnsubs.push(fs.onSnapshot(fs.query(fs.collection(db, 'circles', c.id, 'feed'), fs.orderBy('at', 'desc'), fs.limit(30)), s => {
-      FEED[c.id] = s.docs.map(d => row(d));
+      FEED[c.id] = s.docs.map(d => ({id: d.id, ...d.data()}));
       const seen = store.get('zad-feed-seen', 0);
       let maxT = seen;
       s.docChanges().forEach(ch => {
